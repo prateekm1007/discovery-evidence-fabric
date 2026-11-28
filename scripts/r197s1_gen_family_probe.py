@@ -136,16 +136,24 @@ def main() -> None:
     rows = [json.loads(l) for l in
             CORPUS.read_text(encoding="utf-8").splitlines()
             if l.strip()][:N_SLICE]
-    for prob in rows:
+    todo = [p for p in rows if not (OUT / f"item_{p['problem_id']}.json")
+            .exists()]
+
+    def one(prob):
         pid = prob["problem_id"]
-        f = OUT / f"item_{pid}.json"
-        if f.exists():
-            continue
         r = run_one(prob, keys)
-        f.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n",
-                     encoding="utf-8")
+        (OUT / f"item_{pid}.json").write_text(
+            json.dumps(r, indent=1, ensure_ascii=False) + "\n",
+            encoding="utf-8")
         print(f"  {pid}: {r['champion_arm']} {r['outcome']} "
               f"genuine={r['genuine_AM53']} {r['wall_s']}s", flush=True)
+
+    # Wall-time only: rows are independent (temperature 0, per-item
+    # draws and per-item judge legs, byte-resume files). No shared
+    # cache, no re-roll, no epistemic change.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        list(ex.map(one, todo))
     done = [json.loads((OUT / f"item_{p['problem_id']}.json").read_text(
         encoding="utf-8")) for p in rows
         if (OUT / f"item_{p['problem_id']}.json").exists()]
