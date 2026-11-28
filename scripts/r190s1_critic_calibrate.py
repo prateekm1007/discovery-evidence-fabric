@@ -31,10 +31,14 @@ from discovery_fabric.engine import error_critic as ec  # noqa: E402
 
 LABELS = REPO / "eval" / "auditor_error_labels_dev.json"
 CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
-OUT = REPO / "eval" / "r190s1_critic_calibration"
-OUT.mkdir(exist_ok=True)
+OUT = REPO / "eval" / "r190s1_critic_calibration" / "r194"
+OUT.mkdir(parents=True, exist_ok=True)
 
-VARIANTS = ("checklist", "decomposition", "batched")
+# AM55 + R194: the four owner-named variants on the corrected label set.
+# The historical hy4/qwen rows stay in the parent dir as typed-unavailable
+# evidence; this run uses only the two live families (deepseek + ctai).
+VARIANTS = ("checklist", "union", "intersection", "decomposition",
+            "batched")
 # AM-DIR3-6 (typed run-state blockage, registered in the prereg):
 # union/intersection are STRUCTURALLY BLOCKED this session — every
 # row's qwen3.8 xkiro leg returns HTTP 429 (quota-dead two sessions
@@ -78,8 +82,10 @@ def make_transport(keys: dict):
         # (same class as max_tokens — zero prompt/rubric change) and
         # was measured on a synthetic probe to return finish=stop with
         # real JSON flags catching a planted PHYS error.
-        if "hy4-flash" in model:
-            body["thinking"] = {"type": "disabled"}
+        # AM55: reasoning seats (hy4 historical, deepseek live) burn the
+        # token budget on reasoning_content and return empty content;
+        # the same transport-level knob applies to both.
+        body.update(ec.transport_extras(model))
         req = urllib.request.Request(
             base_url, data=json.dumps(body).encode(), method="POST",
             headers={"Authorization": f"Bearer {key}",
