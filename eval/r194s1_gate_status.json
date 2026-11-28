@@ -1,0 +1,38 @@
+{
+ "record": "R194S1_GATE_STATUS/1.0.0",
+ "session": "builder-queue-r184s1",
+ "date": "2026-11-29",
+ "viewport": {
+  "prior_claim": "32fe8a46 (UNREACHABLE, withdrawn)",
+  "authoritative_tips": {
+   "queue/dev12_r7": "pushed this session",
+   "audit/score4-ratification": "AM55 re-landed and pushed",
+   "main": "queue engine merged, pushed"
+  }
+ },
+ "seat_availability": {
+  "deepseek/deepseek-v4.1-flash-1017-free@tokenrouter": "HTTP 200 LIVE",
+  "openai/gpt-6-luna@ctai": "HTTP 402 PAYMENT_REQUIRED (quota exhausted mid-run)",
+  "hy4-flash@cent-ai": "HTTP 401 UNAVAILABLE",
+  "qwen3.8-max@xkiro": "HTTP 429 UNAVAILABLE",
+  "agnes-3.0-flash": "HTTP 429 from latency/ablation item 22 onward",
+  "all_other_tokenrouter_families_probed": "403 Forbidden",
+  "consequence": "only ONE family is live; the two-family gate (>=90% legs, alpha>=0.6) CANNOT be measured this session. Typed infra failure, not a mechanism result (Art. 15)."
+ },
+ "d2_critic": {
+  "engine_changes": "R193 LOGIC binding, speculative-but-valid guard, deterministic self-retraction drop, AM55 live seats",
+  "label_set": "1.2.0 (R194: 3 disputed rows -> serious TP; bar unchanged)",
+  "checklist_n48": "48/48 OK on deepseek; ALL 9 clean rows still flagged (FP 1.0), recall 1.0 — the guards did NOT reduce false flags",
+  "union_intersection": "typed TRANSPORT_BLOCKED (ctai 402)",
+  "verdict": "FP<=0.25 NOT MET on measured bytes; two-family bar UNMEASURABLE; kill criterion (retire LLM critic, deterministic-only) is now LIVE for owner decision"
+ },
+ "d4_genuine_win": {
+  "status": "NOT_RUN — gated on bar_met critic summary; no capability claim"
+ },
+ "d5_tails": {
+  "latency": "21/24 items landed (median/p95 from landed items only); items 22-24 typed INFRA_BLOCKED agnes 429",
+  "ablation": "21/24 pairs; items 22-24 typed INFRA_BLOCKED agnes 429; PRUNE verdict at n=21 stands",
+  "rediscovery": "3/20 item-arms landed; early arms SPLIT under both judges, then ctai 402 — gate 7 NOT MET / UNMEASURABLE"
+ },
+ "integrity": "No fabricated measurements. Typed infra failures are never cached as scientific results. Sealed holdout untouched — SHA only."
+}

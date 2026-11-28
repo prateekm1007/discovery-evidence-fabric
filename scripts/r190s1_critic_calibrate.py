@@ -261,8 +261,15 @@ def main() -> int:
         prec = tp / (tp + fp) if tp + fp else 0.0
         rec_ = tp / (tp + fn) if tp + fn else 0.0
         f1 = (2 * prec * rec_ / (prec + rec_)) if prec + rec_ else 0.0
+        # AM55/D2 acceptance: >=90% of legs must be real OK rows. A
+        # typed transport failure is NEVER a measured verdict — excluding
+        # it from the bar is a stricter gate, not a weakening.
+        ok_rows = sum(1 for x in recs if x.get("status") == "OK")
+        coverage = ok_rows / len(recs) if recs else 0.0
         results[variant] = {
             "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "n_rows": len(recs), "n_ok": ok_rows,
+            "leg_coverage": round(coverage, 3),
             "recall_serious": rec_,
             "false_flag_rate_clean": (fp / (fp + tn)) if fp + tn else 0.0,
             "precision": prec, "f1": f1,
@@ -276,7 +283,8 @@ def main() -> int:
                 "registered_in": "eval/r190s1_critic_prereg.json"},
         "per_variant": results,
         "best_by_f1": best,
-        "bar_met": (results[best]["recall_serious"] >= 0.60
+        "bar_met": (results[best]["leg_coverage"] >= 0.90
+                    and results[best]["recall_serious"] >= 0.60
                     and results[best]["false_flag_rate_clean"] <= 0.25),
     }
     (OUT / "summary.json").write_text(
