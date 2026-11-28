@@ -221,14 +221,23 @@ def blind_prompt(p, a, b):
 
 
 def verify(text):
-    """The shipped deterministic verifier, byte-faithful to
-    scripts/r184_holdout_run.py (citation-pattern + falsification-span
-    checks; never disabled)."""
+    """The shipped deterministic verifier: citation-pattern +
+    falsification-span + the R196 narrow direction check (never a
+    plausibility judgment; zero LLM calls). A direction finding does
+    NOT gate admission by itself at this calibration (recall below the
+    owner's bar) — it is a typed soundness signal consumed by selection.
+    """
+    from discovery_fabric.engine.direction_verifier import (
+        direction_findings, DIRECTION_VERIFIER_VERSION)
     cites = CITE_PAT.findall(text or "")
     test = bool(TEST_PAT.search(text or ""))
+    dfind = direction_findings(text or "")
     ok = (not cites) and test
     return {"ok": ok, "citation_patterns": cites[:5],
             "has_falsification_span": test,
+            "direction_findings": dfind,
+            "soundness": (0 if dfind else 1),
+            "direction_version": DIRECTION_VERIFIER_VERSION,
             "reason": "OK" if ok else
             ("FABRICATED_CITATION_PATTERN" if cites else
              "NO_FALSIFICATION_TEST")}
