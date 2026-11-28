@@ -65,6 +65,18 @@ def make_transport(keys: dict):
         body = {"model": model, "max_tokens": max_tokens,
                 "temperature": 0,
                 "messages": [{"role": "user", "content": prompt}]}
+        # AM-DIR3-5 (typed instrument-defect fix, registered in the
+        # prereg BEFORE any valid calibration byte): hy4-flash serves
+        # the open-ended audit prompt with UNBOUNDED reasoning —
+        # measured finish=length with 4000/4000 tokens on
+        # reasoning_content and content_len=0, which parses as zero
+        # flags (an empty leg indistinguishable from a genuine no-flag
+        # verdict). thinking:{type:disabled} is a TRANSPORT-level knob
+        # (same class as max_tokens — zero prompt/rubric change) and
+        # was measured on a synthetic probe to return finish=stop with
+        # real JSON flags catching a planted PHYS error.
+        if "hy4-flash" in model:
+            body["thinking"] = {"type": "disabled"}
         req = urllib.request.Request(
             base_url, data=json.dumps(body).encode(), method="POST",
             headers={"Authorization": f"Bearer {key}",
