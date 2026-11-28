@@ -1,0 +1,24 @@
+{
+ "record": "R195S1_CRITIC_RETIREMENT/1.0.0",
+ "authority": "OWNER method-9 all-variant recompute (kill criterion fired)",
+ "date": "2026-11-29",
+ "decision": "RETIRE the LLM error critic from production selection; ship best-of-N + deterministic verifier (4 calls).",
+ "measured_basis": {
+  "critic_variants": "all fail FP<=0.25: R194 checklist 48/48 TP39/FP9/TN0 FP1.0; R193 checklist FP0.889; decomposition FP0.800; union FP1.0 (label set v1.2.0, 39 serious/9 clean)",
+  "ablation": "eval/r192s2_dir4_prune_verdict.json: 21 pairs 2W/17T/2L, paired delta 0.000, Wilson lower 0 -> PRUNE critique+revise",
+  "verifier_on_real_bytes": "eval/judge_calibration.json 30 rows: 18/18 bad answers with fabricated citation patterns caught FABRICATED_CITATION_PATTERN; 30/30 good answers pass; 4 bad caught as NO_FALSIFICATION_TEST; 8 vague bad answers not caught (typed limitation, disclosed)"
+ },
+ "production_change": {
+  "module": "discovery_fabric/engine/problem_router.py",
+  "version": "problem_router/2.1.0",
+  "recipe": "best-of-N(4 draws) + deterministic verifier (4 calls)",
+  "production_critic_calls": 0,
+  "verifier_stays_on": true
+ },
+ "custody": {
+  "critic_calibration_frozen_tag": "offline-llm-critic-r194",
+  "history_rewrite": "NONE — tag is forward-only; calibration bytes remain in history as OFFLINE RESEARCH",
+  "reopen_condition": "a deterministic-only verifier misses fabricated/infeasible cases the critic caught -> minimal critic may be reopened (owner decision)"
+ },
+ "label_correction": "R195: r176i-01-ironair-efficiency::departure -> serious PHYS (inverted OER/HER charge carriers); label set v1.3.0; bar unchanged"
+}

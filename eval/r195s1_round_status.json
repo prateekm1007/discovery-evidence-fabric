@@ -1,0 +1,39 @@
+{
+ "record": "R195S1_ROUND_STATUS/1.0.0",
+ "authority": "OWNER method-9 kill decision + D1-D5 directions",
+ "d1_critic_retirement": {
+  "status": "LANDED",
+  "router": "problem_router/2.1.0",
+  "production_recipe": "best-of-N(4 draws) + deterministic verifier (4 calls, 0 LLM-critic calls)",
+  "calibration_tag": "offline-llm-critic-r194 (OFFLINE RESEARCH, no history rewrite)",
+  "label_set": "v1.3.0 (R195: 01::departure -> serious PHYS)",
+  "verifier_real_bytes": "eval/judge_calibration.json: 18/18 fabricated-citation bad answers caught; 30/30 good answers pass"
+ },
+ "d2_dev_gate": {
+  "record": "eval/r195s1_dev_gate/SUMMARY.json",
+  "n": 24, "completion": 1.0,
+  "genuine_AM53": 0, "wins_all": 0, "ties": 24,
+  "judge_agreement": "24/24 (both live families voted TIE on every pair)",
+  "fabricated_citations_in_rejected_arms": 1,
+  "median_wall_s": 49.8,
+  "calls_per_item": {"generator": 4, "critic": 0},
+  "bar_met": false,
+  "verdict": "score-4 DEV gate NOT MET; 0 genuine novel-candidate wins. Owner kill clause: accept best-of-N+verifier as the ship, do not claim score 4. Auditor Claude blind sample cross-check still pending (owner-side).",
+  "baseline_note": "items 01-13 use landed baseline_final bytes; items 14-24 use a freshly generated single-shot baseline (GENERATED_1CALL, recorded per row — no landed baseline exists in any ref)"
+ },
+ "d3_seats": {
+  "status": "RESTORED",
+  "families": ["deepseek (tokenrouter, HTTP 200)", "openai/gpt-6-luna (ctai, HTTP 200)"],
+  "generator": "agnes-3.0-flash, both rotation keys HTTP 200",
+  "record": "eval/r195s1_seat_restore.json"
+ },
+ "d4_rediscovery": {
+  "status": "PARTIAL; 4 item-arms landed, all SPLIT under both restored families -> 0 matches; gate 7 NOT MET",
+  "note": "agnes quota 429 on remaining arms; typed INFRA_BLOCKED, never cached as science"
+ },
+ "d5_tails": {
+  "latency": "22/24 items (median from landed items <=120s, 6 calls); items 23-24 typed INFRA_BLOCKED agnes 429",
+  "ablation": "21/24 pairs; items 22-24 typed INFRA_BLOCKED agnes 429; PRUNE verdict at n=21 stands"
+ },
+ "integrity": "sealed holdout SHA-only, no plaintext; no new guard/claim kinds, articles or round folders; >=30% engine-line share in D1 (46 problem_router lines / 65 changed); no key values in any commit or record."
+}

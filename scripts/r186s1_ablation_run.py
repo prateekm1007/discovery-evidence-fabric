@@ -116,15 +116,29 @@ def _post(url, key, body, timeout=300.0):
         return -1, {"error": f"{type(e).__name__}: {str(e)[:100]}"}
 
 
+_AGNES_ROTATE_I = 0
+
+
 def agnes(prompt, keys, what=""):
+    """Generator leg with the R129 two-key rotation (transport only).
+    The free tier is 429 PER KEY; rotating on every call (and on a 429)
+    uses the second vault key instead of burning four 120s backoffs.
+    No prompt, selector or epistemic change."""
+    global _AGNES_ROTATE_I
     base = keys["AGNES_BASE_URL"].rstrip("/") + "/chat/completions"
     body = {"model": AG_MODEL, "max_tokens": 2600,
             "temperature": 0,
             "messages": [{"role": "system", "content": ""},
                          {"role": "user", "content": prompt}]}
+    names = [n for n in ("AGNES_API_KEY", "AGNES_API_KEY_2")
+             if keys.get(n)]
+    if not names:
+        names = ["AGNES_API_KEY"]
     last = None
     for attempt in range(1, 5):
-        st, rsp = _post(base, keys["AGNES_API_KEY"], body)
+        key_name = names[_AGNES_ROTATE_I % len(names)]
+        _AGNES_ROTATE_I += 1
+        st, rsp = _post(base, keys.get(key_name, ""), body)
         if st == 200:
             txt = (rsp.get("choices") or [{}])[0].get(
                 "message", {}).get("content") or ""
@@ -133,6 +147,8 @@ def agnes(prompt, keys, what=""):
             last = RuntimeError("empty agnes content")
         else:
             last = RuntimeError(f"agnes HTTP{st}")
+            if st == 429 and len(names) > 1:
+                continue  # the other key is a fresh quota bucket
             if st in (401, 403):
                 continue
         print(f"    {what} agnes attempt {attempt}: {last}; "
