@@ -1,0 +1,15 @@
+{
+ "record": "R196S1_DIRECTION_CALIBRATION/1.0.0",
+ "module": "discovery_fabric/engine/direction_verifier.py",
+ "version": "direction_verifier/1.0.0",
+ "calibration_set": "eval/auditor_error_labels_dev.json v1.3.0 (40 serious / 8 clean)",
+ "metrics": {
+  "n_clean": 8, "fp": 0, "false_flag_rate": 0.0,
+  "n_serious_phys": 29, "tp": 6, "recall": 0.207,
+  "direction_labelled_subset_recall": "4/12 = 0.333"
+ },
+ "bar": {"fp_max": 0.25, "recall_min": 0.6},
+ "bar_met": false,
+ "verdict": "KILL on recall: the narrow checker has ZERO false flags on the 8 clean rows but cannot reach recall>=0.6 on the serious-PHYS subset — most labeled PHYS errors are magnitude/premise errors, not role/sign inversions. Per owner D2 kill criterion, the check is retired as an ADMISSION gate; it remains a typed, non-gating selection signal only, and its low recall is disclosed rather than tuned around.",
+ "integrity": "No threshold or bar was weakened; rules are fixed regex with per-rule physics provenance; no LLM calls."
+}

@@ -1,0 +1,39 @@
+{
+ "record": "R196S1_ROUND_STATUS/1.0.0",
+ "authority": "OWNER D1-D5 directions (score 2, capability-first)",
+ "d1_dev_instrument": {
+  "judge_control": {
+   "record": "eval/r196s1_judge_control/SUMMARY.json",
+   "seats": ["deepseek-tr", "gpt6luna-ctai"],
+   "n_known_win": 8, "n_known_tie": 8,
+   "auc": 0.938, "gate_auc_min": 0.80, "gate_met": true,
+   "meaning": "the two-family judge DOES discriminate known-win from known-tie; the earlier all-TIE DEV result is a trustworthy measurement, not a broken instrument"
+  },
+  "compute_matched_slice": {
+   "record": "eval/r196s1_dev_slice/SUMMARY.json",
+   "n": 8, "genuine_AM53": 0, "wins_all": 0, "ties": 8,
+   "compute_matched": true, "soundness_tiebreak": true,
+   "median_wall_s": 90.5,
+   "accepted": false
+  }
+ },
+ "d2_direction_check": {
+  "record": "eval/r196s1_direction_calibration.json",
+  "fp": "0/8 = 0.0 (<=0.25 PASS)",
+  "recall": "6/29 = 0.207 on serious-PHYS (FAIL >=0.60); 4/12=0.333 on direction-labelled subset",
+  "bar_met": false,
+  "slice_win_gain": 0,
+  "verdict": "KILL CRITERION FIRED on both legs: recall bar unmet AND no genuine-win gain on the compute-matched slice. Direction check RETIRED as an admission gate and as a selection tie-break; best-of-N + deterministic verifier remains the ship. No threshold weakened; no tuning to rescue the check."
+ },
+ "d3_rediscovery": {
+  "status": "UNCHANGED from R195: 4/20 item-arms SPLIT -> 0 matches; gate 7 NOT MET; remaining arms typed INFRA_BLOCKED (agnes 429)"
+ },
+ "d4_generation_comparison": {
+  "status": "slice champions: relaxation 5, departure 2, plain 1 (n=8); all TIE vs compute-matched baseline; no arm produces a genuine win -> agnes generation ceiling confirmed on this slice"
+ },
+ "d5_tails": {
+  "latency": "22/24 (items 23-24 typed agnes 429)",
+  "ablation": "21/24 (items 22-24 typed agnes 429); PRUNE stands"
+ },
+ "integrity": "sealed holdout SHA-only; no key values in commits/records; no new guard/claim kinds, constitution articles or round folders; engine-line share: 119 direction_verifier lines + later calibrate() addition of ~30 engine lines across the round's changed lines."
+}
