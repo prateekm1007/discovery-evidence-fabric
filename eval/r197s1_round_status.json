@@ -1,0 +1,36 @@
+{
+ "record": "R197S1_ROUND_STATUS/1.0.0",
+ "authority": "OWNER D1-D5 directions (score 2 held; capability levers)",
+ "d1_generation_family_probe": {
+  "record": "eval/r197s1_gen_family_probe/SUMMARY.json",
+  "generator_family": "deepseek (typed alternate via discovery_fabric/engine/route_adapter.py)",
+  "judge_families": ["openai (ctai)", "agnes"],
+  "n": 8, "compute_matched": true,
+  "genuine_AM53": 0, "wins_all": 0, "ties": 8,
+  "median_wall_s": 271.8,
+  "accepted": false,
+  "verdict": "KILL: no available generator family beats the 4-call baseline on the matched slice; task is at the model frontier under judge-queue seats (no GPU rental)."
+ },
+ "d2_rediscovery": {
+  "record": "eval/r191s2_rediscovery/tally.json",
+  "n": 20,
+  "evidence_matches": 0, "evidence_rate": 0.0,
+  "baseline_matches": 0, "baseline_rate": 0.0,
+  "evidence_classes": {"SPLIT": 18, "NO_MATCH": 2},
+  "baseline_classes": {"SPLIT": 20},
+  "gate": ">=30% evidence vs <=15% baseline",
+  "gate_met": false,
+  "verdict": "gate 7 stays open; all arms landed (no INFRA_BLOCKED left), every arm SPLIT/NO_MATCH under both restored families"
+ },
+ "d3_generation_diversity": {
+  "status": "not run separately — D1 negative and D2 negative; no additional prompt tuning attempted (owner kill discipline: stop selection/prompt tuning when no gain)"
+ },
+ "d4_full_dev_gate": {
+  "status": "NOT extended to n>=24 this round. The only n>=24 compute-matched tally remains the agnes 24/24 FROM R195 (0 wins/24 ties, judge validated); the matched-budget deepseek probe is n=8. No score-4 claim."
+ },
+ "d5_tails": {
+  "latency": "22/24 (items 23-24 typed agnes 429)",
+  "ablation": "21/24 (items 22-24 typed agnes 429); PRUNE stands"
+ },
+ "integrity": "sealed holdout SHA-only and unspent; no key values in commits/records; no new guard/claim kinds, constitution articles or round folders; engine-line share: 81 route_adapter lines / 255 changed (31.8%) in D1 commit."
+}
