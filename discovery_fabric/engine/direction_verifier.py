@@ -117,3 +117,24 @@ def direction_findings(text: str) -> List[Dict[str, str]]:
 
 def direction_ok(text: str) -> bool:
     return not direction_findings(text)
+
+
+def calibrate(rows: List[Dict[str, Any]], text_of) -> Dict[str, Any]:
+    """Art. 12 calibration: FP on clean rows and recall on the serious
+    PHYS subset, from the committed label set. `text_of(row)` is injected
+    so the engine never reads a corpus path at import time."""
+    clean = [r for r in rows if not r["label"]["serious_error"]]
+    phys = [r for r in rows if r["label"]["serious_error"]
+            and "PHYS" in str(r["label"].get("error_class", ""))]
+    fp = sum(1 for r in clean if direction_findings(text_of(r)))
+    tp = sum(1 for r in phys if direction_findings(text_of(r)))
+    return {
+        "version": DIRECTION_VERIFIER_VERSION,
+        "n_clean": len(clean), "fp": fp,
+        "false_flag_rate": round(fp / len(clean), 3) if clean else 0.0,
+        "n_serious_phys": len(phys), "tp": tp,
+        "recall": round(tp / len(phys), 3) if phys else 0.0,
+        "bar": {"fp_max": 0.25, "recall_min": 0.60},
+        "bar_met": (bool(clean) and fp / len(clean) <= 0.25
+                    and bool(phys) and tp / len(phys) >= 0.60),
+    }
