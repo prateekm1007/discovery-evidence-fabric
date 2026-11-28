@@ -830,6 +830,86 @@ def ctai_chat(messages: List[dict], model: str = "openai/gpt-6-luna",
             "raw": data}
 
 
+# ---------------------------------------------------------------------------
+# R197 capability probe: ALTERNATE GENERATOR FAMILIES (not judge seats, not
+# the registered default). The owner's D1 probe needs a stronger generator
+# than the default agnes family while keeping the judges in distinct
+# families. This is a typed transport ONLY — no new claim kind, no judge
+# role, no default-route change (require_registered_model still governs
+# generation ledgers that claim the registered route).
+# ---------------------------------------------------------------------------
+ALTERNATE_GENERATORS: Dict[str, Dict[str, Any]] = {
+    "deepseek-tr": {
+        "base": "https://api.tokenrouter.com/v1",
+        "key_env": "TOKENROUTER_API_KEY",
+        "model": "deepseek/deepseek-v4.1-flash-1017-free",
+        "family": "deepseek",
+        "thinking_disabled": True,
+    },
+    "gpt6luna-ctai": {
+        "base": "https://api.cantrustai.xyz/v1",
+        "key_env": "CTAI_API_KEY",
+        "model": "openai/gpt-6-luna",
+        "family": "openai",
+        "thinking_disabled": False,
+    },
+}
+
+
+def alternate_generator_chat(messages: List[dict], family: str,
+                             max_tokens: int = 3000,
+                             timeout_s: float = 240.0,
+                             api_key: Optional[str] = None) -> Dict[str, Any]:
+    """One completion on a typed alternate generator family (R197 D1).
+    `family` must be a key of ALTERNATE_GENERATORS; unknown values are
+    refused typed (Art. 3), never silently routed to the default. The
+    returned dict carries the family so a probe record can prove which
+    family actually served. Key values never cross this boundary."""
+    seat = ALTERNATE_GENERATORS.get(family)
+    if not seat:
+        raise RouteRefused("unregistered_route", "alternate_generator",
+                           f"'{family}' is not a typed alternate family; "
+                           f"allowed: {sorted(ALTERNATE_GENERATORS)}")
+    key = api_key if api_key is not None else \
+        resolve_vault_key(seat["key_env"])
+    body: Dict[str, Any] = {
+        "model": seat["model"], "messages": messages,
+        "max_tokens": max_tokens, "temperature": 0.0,
+    }
+    if seat["thinking_disabled"]:
+        body["thinking"] = {"type": "disabled"}
+    req = urllib.request.Request(
+        seat["base"].rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode(), method="POST",
+        headers={"Authorization": f"Bearer {key or ''}",
+                 "Content-Type": "application/json",
+                 "User-Agent": BROWSER_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s) as r:
+            data = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        detail = ""
+        try:
+            detail = e.read().decode("utf-8")[:160]
+        except Exception:  # noqa: BLE001
+            pass
+        kind = {401: "auth", 403: "auth", 402: "payment_required",
+                429: "rate_limited"}.get(e.code, f"http_{e.code}")
+        raise RouteRefused(kind, family, f"HTTP {e.code}: {detail}") from e
+    except Exception as e:  # noqa: BLE001
+        raise RouteRefused("transport", family,
+                           f"{type(e).__name__}: {str(e)[:140]}") from e
+    choice = (data.get("choices") or [{}])[0]
+    text = str((choice.get("message") or {}).get("content") or "")
+    if not text.strip():
+        raise RouteRefused("empty_content", family,
+                           "empty content (reasoning-budget class)")
+    return {"content": text, "family": seat["family"],
+            "model": data.get("model") or seat["model"],
+            "finish_reason": choice.get("finish_reason"),
+            "usage": data.get("usage")}
+
+
 def require_registered_model(model: str) -> None:
     """Typed guard: a generation ledger that claims the registered
     route must carry the registered id (never a silently swapped
@@ -850,4 +930,5 @@ __all__ = ["ROUTE_ADAPTER_VERSION", "ROUTE_REGISTRY", "RouteRefused",
            "resolve_vault_key", "xkiro_chat", "agnes_chat",
            "bedrock_converse", "hf_router_chat", "cent_ai_chat",
            "registered_route", "require_registered_model",
+           "ALTERNATE_GENERATORS", "alternate_generator_chat",
            "BROWSER_UA", "REASONING_HEADROOM"]
