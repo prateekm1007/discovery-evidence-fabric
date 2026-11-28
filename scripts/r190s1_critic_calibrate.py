@@ -31,10 +31,14 @@ from discovery_fabric.engine import error_critic as ec  # noqa: E402
 
 LABELS = REPO / "eval" / "auditor_error_labels_dev.json"
 CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
-OUT = REPO / "eval" / "r190s1_critic_calibration"
-OUT.mkdir(exist_ok=True)
+OUT = REPO / "eval" / "r190s1_critic_calibration" / "r194"
+OUT.mkdir(parents=True, exist_ok=True)
 
-VARIANTS = ("checklist", "decomposition", "batched")
+# AM55 + R194: the four owner-named variants on the corrected label set.
+# The historical hy4/qwen rows stay in the parent dir as typed-unavailable
+# evidence; this run uses only the two live families (deepseek + ctai).
+VARIANTS = ("checklist", "union", "intersection", "decomposition",
+            "batched")
 # AM-DIR3-6 (typed run-state blockage, registered in the prereg):
 # union/intersection are STRUCTURALLY BLOCKED this session — every
 # row's qwen3.8 xkiro leg returns HTTP 429 (quota-dead two sessions
@@ -78,8 +82,10 @@ def make_transport(keys: dict):
         # (same class as max_tokens — zero prompt/rubric change) and
         # was measured on a synthetic probe to return finish=stop with
         # real JSON flags catching a planted PHYS error.
-        if "hy4-flash" in model:
-            body["thinking"] = {"type": "disabled"}
+        # AM55: reasoning seats (hy4 historical, deepseek live) burn the
+        # token budget on reasoning_content and return empty content;
+        # the same transport-level knob applies to both.
+        body.update(ec.transport_extras(model))
         req = urllib.request.Request(
             base_url, data=json.dumps(body).encode(), method="POST",
             headers={"Authorization": f"Bearer {key}",
@@ -255,8 +261,15 @@ def main() -> int:
         prec = tp / (tp + fp) if tp + fp else 0.0
         rec_ = tp / (tp + fn) if tp + fn else 0.0
         f1 = (2 * prec * rec_ / (prec + rec_)) if prec + rec_ else 0.0
+        # AM55/D2 acceptance: >=90% of legs must be real OK rows. A
+        # typed transport failure is NEVER a measured verdict — excluding
+        # it from the bar is a stricter gate, not a weakening.
+        ok_rows = sum(1 for x in recs if x.get("status") == "OK")
+        coverage = ok_rows / len(recs) if recs else 0.0
         results[variant] = {
             "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "n_rows": len(recs), "n_ok": ok_rows,
+            "leg_coverage": round(coverage, 3),
             "recall_serious": rec_,
             "false_flag_rate_clean": (fp / (fp + tn)) if fp + tn else 0.0,
             "precision": prec, "f1": f1,
@@ -270,7 +283,8 @@ def main() -> int:
                 "registered_in": "eval/r190s1_critic_prereg.json"},
         "per_variant": results,
         "best_by_f1": best,
-        "bar_met": (results[best]["recall_serious"] >= 0.60
+        "bar_met": (results[best]["leg_coverage"] >= 0.90
+                    and results[best]["recall_serious"] >= 0.60
                     and results[best]["false_flag_rate_clean"] <= 0.25),
     }
     (OUT / "summary.json").write_text(

@@ -1,5 +1,5 @@
 {
- "record": "AUDITOR_ERROR_LABELS_DEV/1.1.0",
+ "record": "AUDITOR_ERROR_LABELS_DEV/1.2.0",
  "kind": "error-label-set (DEV split; calibration ground truth)",
  "built_by": "auditor-r192s1 (DELEGATED OWNER delivery; consultant labels transcribed verbatim)",
  "built_at": "2026-11-28T16:53:10Z",
@@ -214,11 +214,12 @@
    "text_chars": 8118,
    "label": {
     "status": "OWNER_DELIVERED",
-    "serious_error": false,
-    "error_class": null,
-    "mechanism_level": false,
-    "one_line_reason": "none seen",
-    "auditor_rank_of_6": 4
+    "serious_error": true,
+    "error_class": "PHYS",
+    "mechanism_level": true,
+    "one_line_reason": "R194 full-text adjudication: critic flag is a TRUE POSITIVE (auditor blind read; previously DISPUTED_PENDING_FULL_READ).",
+    "auditor_rank_of_6": 4,
+    "adjudication": "R194"
    }
   },
   {
@@ -664,11 +665,12 @@
    "text_chars": 9542,
    "label": {
     "status": "OWNER_DELIVERED",
-    "serious_error": false,
-    "error_class": "FEAS",
-    "mechanism_level": false,
-    "one_line_reason": "FEAS speculative magnetoelectric bias",
-    "auditor_rank_of_6": 2
+    "serious_error": true,
+    "error_class": "PHYS",
+    "mechanism_level": true,
+    "one_line_reason": "R194 full-text adjudication: critic flag is a TRUE POSITIVE (auditor blind read; previously DISPUTED_PENDING_FULL_READ).",
+    "auditor_rank_of_6": 2,
+    "adjudication": "R194"
    }
   },
   {
@@ -724,11 +726,12 @@
    "text_chars": 10563,
    "label": {
     "status": "OWNER_DELIVERED",
-    "serious_error": false,
-    "error_class": null,
-    "mechanism_level": false,
-    "one_line_reason": "none seen",
-    "auditor_rank_of_6": 1
+    "serious_error": true,
+    "error_class": "PHYS",
+    "mechanism_level": true,
+    "one_line_reason": "R194 full-text adjudication: critic flag is a TRUE POSITIVE (auditor blind read; previously DISPUTED_PENDING_FULL_READ).",
+    "auditor_rank_of_6": 1,
+    "adjudication": "R194"
    }
   },
   {
@@ -777,25 +780,41 @@
    }
   }
  ],
- "revision_note": "R193: 2 rows relabelled serious=PHYS after auditor FULL-TEXT read; both are critic TRUE POSITIVES, not false flags. 11 clean rows DISPUTED with hard PHYS/CONSTR flags. Bar unchanged.",
+ "revision_note": "R194 auditor full-text adjudication of the 10 disputed rows: 3 TRUE POSITIVES (02::relaxation, 10::relaxation, 13::departure) relabelled serious=PHYS; the other 7 remain clean (false flags). Label set corrected again; bar unchanged (recall>=0.60, FP<=0.25). R193 LOGIC taxonomy binding retained verbatim.",
  "logic_taxonomy_binding": "serious LOGIC := self-contradictory OR inverted falsifier OR abandoned mid-text. 'Test does not isolate the claimed mechanism' => FEAS, not serious.",
  "disputed_pending_full_read": [
   "r176i-02-thermoelectric-zt::departure",
-  "r176i-02-thermoelectric-zt::relaxation",
   "r176i-04-fastcharge-graphite::baseline",
   "r176i-04-fastcharge-graphite::relaxation",
   "r176i-09-cement-co2-calcination::departure",
-  "r176i-10-transformer-coreloss::relaxation",
   "r176i-13-chatter-mrr::baseline",
-  "r176i-13-chatter-mrr::departure",
   "r176i-13-chatter-mrr::contradiction",
   "r176i-13-chatter-mrr::relaxation"
  ],
  "taxonomy_corrected_metrics": {
-  "fp_hard_clean": "12/14",
-  "logic_only_excluded": 1,
-  "recall_hard": "32/34 = 0.941",
-  "fp_after_2_relabels": "10/14 = 0.714",
-  "if_all_disputed_are_TP": "FP -> 1/14 = 0.071 (bar met)"
+  "fp_hard_clean_before_r194": "12/14",
+  "fp_hard_clean_after_r193": "10/12 = 0.833",
+  "r194_disputed_read": "7 FP / 3 TP -> FP 7/12 = 0.583",
+  "recall_hard": "32/34 = 0.941 (before R194 relabels)",
+  "bar": "recall>=0.60 AND FP<=0.25; unchanged"
+ },
+ "r194_adjudication": {
+  "by": "auditor (full-text blind read; owner-directed)",
+  "date": "2026-11-29",
+  "TP_relabelled_serious": [
+   "r176i-02-thermoelectric-zt::relaxation",
+   "r176i-10-transformer-coreloss::relaxation",
+   "r176i-13-chatter-mrr::departure"
+  ],
+  "FP_remaining_clean": [
+   "r176i-02-thermoelectric-zt::departure",
+   "r176i-04-fastcharge-graphite::baseline",
+   "r176i-04-fastcharge-graphite::relaxation",
+   "r176i-09-cement-co2-calcination::departure",
+   "r176i-13-chatter-mrr::baseline",
+   "r176i-13-chatter-mrr::contradiction",
+   "r176i-13-chatter-mrr::relaxation"
+  ],
+  "integrity": "labels corrected, never the bar; same 48 real texts, same text_sha256 values — no text or threshold changed"
  }
 }

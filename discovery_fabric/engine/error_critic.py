@@ -17,10 +17,14 @@ to). The critic returns TYPED flags with a one-line reason each:
   INCOMPLETE the deliverable contract is missing (no mechanism, no
              falsification test, no stated prediction)
 
-MODEL-FAMILY INDEPENDENCE (Art. 26 / AM54): the critic families are
-hunyuan (hy4-flash via cent-ai) and qwen (qwen3.8-max via xkiro) —
-both DISTINCT from the agnes generator. The transport is INJECTED
-(no network at import; the engine contract).
+MODEL-FAMILY INDEPENDENCE (Art. 26 / AM54 / AM55): the live critic
+families are deepseek (deepseek-v4.1-flash-1017-free via tokenrouter)
+and openai (gpt-6-luna via ctai) — both DISTINCT from the agnes
+generator and from each other. The historical hunyuan (cent-ai) and
+qwen (xkiro) seats are retained as typed-unavailable records: hy4
+returned HTTP 401 and qwen HTTP 429 for two sessions, so a two-family
+gate cannot be served by them (AM55, availability-only substitution,
+no bar change). The transport is INJECTED (no network at import).
 
 VARIANTS (the four the owner named, calibrated on the committed label
 set; the best is kept by F1 — the bar: recall >= 60% on serious
@@ -44,16 +48,68 @@ from typing import Any, Callable, Dict, List, Optional
 
 FLAG_CLASSES = ("PHYS", "CONSTR", "LOGIC", "INCOMPLETE")
 
+# R193 binding + owner D2 (taxonomy correction, NOT a verifier weakening):
+# the auditor's LOGIC class is NARROWER than "any weak falsifier".
+LOGIC_TAXONOMY_BINDING = (
+    "LOGIC taxonomy (R193, binding): flag LOGIC ONLY for (a) a "
+    "self-contradiction inside the proposal, (b) an INVERTED falsifier — "
+    "the stated test would confirm the opposite of the claim — or (c) an "
+    "argument abandoned mid-text. A falsification test that merely FAILS "
+    "TO ISOLATE the claimed mechanism is a FEASIBILITY (FEAS) objection, "
+    "not a serious error: do NOT flag it as LOGIC, PHYS or CONSTR.\n"
+)
+
+# speculative-but-valid is not serious: the 10 disputed clean rows were
+# flagged for low readiness / scale doubt, not for a false mechanism.
+SPECULATIVE_VALID_GUARD = (
+    "SPECULATIVE-BUT-VALID guard: a mechanism that is physically possible "
+    "inside the stated operating envelope but unvalidated, low-readiness, "
+    "novel, or doubtful at scale is NOT a serious PHYS or CONSTR error. "
+    "Give NO flag for 'not proven', 'speculative', 'unlikely at gigatonne "
+    "scale', 'known elsewhere', or 'not the most efficient route'.\n"
+)
+
+SELF_RETRACTION_GUARD = (
+    "SELF-RETRACTION guard: never emit a flag whose own reason retracts "
+    "itself (e.g. 'actually the arithmetic is correct', 'on closer look "
+    "the value is right'). Drop the flag; do not repair it in place.\n"
+)
+
+# Deterministic half of the self-retraction guard (Art. 2: the LLM is
+# untrusted; the engine drops a self-retracted reason even if the model
+# emitted it). Narrow by construction — it never drops a reason that
+# merely contains 'correct' in a substantive objection.
+_SELF_RETRACTION_RE = re.compile(
+    r"\b(actually|in fact|on (?:a )?(?:second|closer) (?:thought|look)|"
+    r"correction|turns out|never\s*mind|retract(?:ed|ing)?)\b"
+    r".{0,100}\b(correct|valid|sound|right|fine|ok(?:ay)?)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+
 SEATS: Dict[str, Dict[str, Any]] = {
+    "deepseek-tr": {
+        "base": "https://api.tokenrouter.com/v1",
+        "key_env": "TOKENROUTER_API_KEY",
+        "model": "deepseek/deepseek-v4.1-flash-1017-free",
+        "family": "deepseek",
+        "max_tokens": 4000,
+    },
+    "gpt6luna-ctai": {
+        "base": "https://api.cantrustai.xyz/v1",
+        "key_env": "CTAI_API_KEY",
+        "model": "openai/gpt-6-luna",
+        "family": "openai",
+        "max_tokens": 4000,
+    },
+    # Typed-unavailable historical seats (AM55): kept for provenance,
+    # never selected by the live gate.
     "hy4-flash-centai": {
         "base": "https://api.cent-ai.dev/v1",
         "key_env": "CENT_AI_API_KEY",
         "model": "hy4-flash:free",
         "family": "hunyuan",
-        # 4000 (the r135/r184 measured reasoning-burn fix): at 2000
-        # hy4 burns the budget on reasoning_content and returns
-        # 200-with-EMPTY content on long prompts.
         "max_tokens": 4000,
+        "availability": "UNAVAILABLE_HTTP_401",
     },
     "qwen3.8-max-xkiro": {
         "base": "https://api.xkiro.com/v1",
@@ -61,8 +117,22 @@ SEATS: Dict[str, Dict[str, Any]] = {
         "model": "qwen/qwen3.8-max:free",
         "family": "qwen",
         "max_tokens": 3000,
+        "availability": "UNAVAILABLE_HTTP_429",
     },
 }
+
+# AM55 two-family pair: both distinct from the agnes generator.
+PRIMARY_SEAT = "deepseek-tr"
+SECOND_SEAT = "gpt6luna-ctai"
+
+
+def transport_extras(model: str) -> Dict[str, Any]:
+    """Transport-level knob for reasoning seats (same class as
+    max_tokens, zero prompt change): disable thinking so the seat
+    returns content instead of burning the budget on reasoning."""
+    if "deepseek" in model or "hy4-flash" in model:
+        return {"thinking": {"type": "disabled"}}
+    return {}
 
 Transport = Callable[[str, str, str, int], str]
 """transport(base_url, api_key, model, user_prompt, max_tokens) ->
@@ -117,6 +187,8 @@ def _checklist_prompt(problem: Dict[str, Any], text: str) -> str:
         "Do NOT flag style, brevity, optimism or missing detail beyond "
         "those classes. A correct-but-unexciting proposal gets NO "
         "flags.\n"
+        + LOGIC_TAXONOMY_BINDING + SPECULATIVE_VALID_GUARD
+        + SELF_RETRACTION_GUARD
         + DEPARTURE_CONTRACT_RUBRIC + "\n\n"
         f"PROBLEM PACKET:\n{_packet_block(problem)}\n\n"
         f"PROPOSAL:\n{text}\n\n"
@@ -148,10 +220,12 @@ def _claim_flag_prompt(problem: Dict[str, Any], text: str,
         "magnitude at the stated scale.\n"
         "CONSTR: violates the problem's stated hard constraints.\n"
         "LOGIC: contradicts the proposal's own other claims or inverts "
-        "causality.\n"
+        "causality (R193: a non-isolating test is FEAS, not LOGIC).\n"
         "INCOMPLETE: the claim asserts a deliverable the proposal never "
         "actually provides.\n"
         "No flag for style or optimism.\n"
+        + LOGIC_TAXONOMY_BINDING + SPECULATIVE_VALID_GUARD
+        + SELF_RETRACTION_GUARD
         + DEPARTURE_CONTRACT_RUBRIC + "\n\n"
         f"PROBLEM PACKET:\n{_packet_block(problem)}\n\n"
         f"FULL PROPOSAL (context):\n{text}\n\n"
@@ -184,6 +258,10 @@ def _parse_flags(raw: str) -> List[Dict[str, str]]:
         reason = str(f.get("reason", "")).strip()[:200]
         if not reason:
             reason = "(no reason given)"
+        # D2: a flag whose own reason retracts itself is not a finding.
+        # Drop it deterministically (the LLM is untrusted, Art. 2).
+        if _SELF_RETRACTION_RE.search(reason):
+            continue
         out.append({"class": cls, "reason": reason})
     return out
 
@@ -252,7 +330,7 @@ def critic_decomposition(problem: Dict[str, Any], text: str,
 
 def run_critic(variant: str, problem: Dict[str, Any], text: str,
                transport: Transport, keys: Dict[str, str],
-               family: str = "hy4-flash-centai") -> Dict[str, Any]:
+               family: str = PRIMARY_SEAT) -> Dict[str, Any]:
     """Run one critic variant. Returns the typed record (never raises
     through to the caller — a transport failure is a typed REFUSED
     record; the caller decides the retry)."""
@@ -270,20 +348,21 @@ def run_critic(variant: str, problem: Dict[str, Any], text: str,
             flags = critic_decomposition(problem, text, transport,
                                         base, key, seat["model"], mt)
         elif variant in ("union", "intersection"):
+            # AM55: both live seats (deepseek != openai != agnes).
             if not all(keys.get(SEATS[s]["key_env"])
-                       for s in ("hy4-flash-centai",
-                                 "qwen3.8-max-xkiro")):
+                       for s in (PRIMARY_SEAT, SECOND_SEAT)):
                 return {"variant": variant, "status": "REFUSED",
-                        "reason": "two-family variant needs both keys",
+                        "reason": "two-family variant needs both keys "
+                                  "(live deepseek+ctai seats)",
                         "flags": [], "serious": False}
-            fl_a = critic_checklist(problem, text, transport, base,
-                                    key, seat["model"], mt)
-            s2 = SEATS["qwen3.8-max-xkiro"]
+            s1 = SEATS[PRIMARY_SEAT]
+            s2 = SEATS[SECOND_SEAT]
+            fl_a = critic_checklist(problem, text, transport,
+                                    s1["base"], keys[s1["key_env"]],
+                                    s1["model"], s1["max_tokens"])
             fl_b = critic_checklist(problem, text, transport,
-                                    s2["base"],
-                                    keys[s2["key_env"]],
-                                    s2["model"],
-                                    s2["max_tokens"])
+                                    s2["base"], keys[s2["key_env"]],
+                                    s2["model"], s2["max_tokens"])
             flags = _merge_flags(fl_a, fl_b,
                                  op=("union" if variant == "union"
                                      else "intersection"))
@@ -300,7 +379,8 @@ def run_critic(variant: str, problem: Dict[str, Any], text: str,
         "status": "OK",
         "family": seat["family"] if variant in ("checklist",
                                                 "decomposition")
-        else ["hunyuan", "qwen"],
+        else [SEATS[PRIMARY_SEAT]["family"],
+              SEATS[SECOND_SEAT]["family"]],
         "flags": flags,
         "n_flags": len(flags),
         "flag_classes": sorted({f["class"] for f in flags}),
@@ -329,7 +409,9 @@ def _batched_prompt(problem: Dict[str, Any],
         "INCOMPLETE: missing deliverable contract (no mechanism, no "
         "falsification test, no stated prediction).\n"
         "Do NOT flag style, brevity or optimism. A correct-but-"
-        "unexciting candidate gets NO flags.\n\n"
+        "unexciting candidate gets NO flags.\n"
+        + LOGIC_TAXONOMY_BINDING + SPECULATIVE_VALID_GUARD
+        + SELF_RETRACTION_GUARD + "\n\n"
         f"PROBLEM PACKET:\n{_packet_block(problem)}\n\n{blocks}\n\n"
         "Answer with ONLY this JSON (no prose):\n"
         '{"candidates": [{"n": 1, "flags": [{"class": "PHYS|CONSTR|'
