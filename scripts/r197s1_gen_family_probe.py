@@ -13,6 +13,7 @@ Byte-resume per item; no re-roll; no GPU rental; judge-queue seats only.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 import sys
@@ -30,9 +31,8 @@ from r176_invention_run import strat_prompts  # noqa: E402
 from discovery_fabric.engine import route_adapter as ra  # noqa: E402
 
 OUT = REPO / "eval" / "r197s1_gen_family_probe"
-OUT.mkdir(exist_ok=True)
 CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
-GEN_FAMILY = "deepseek-tr"
+GEN_FAMILY = "deepseek-tr"   # overridden by --generator in main()
 POOL = ("departure", "relaxation", "contradiction", "plain")
 NOVEL = ("departure", "relaxation", "contradiction")
 N_SLICE = 8
@@ -120,6 +120,9 @@ def run_one(prob: dict, keys: dict) -> dict:
     outcome = vs[0] if vs and vs[0] == vs[1] else "TIE"
     return {
         "problem_id": pid, "status": "JUDGED",
+        # R198: the FULL draw texts are committed, not just votes —
+        # the auditor must be able to blind-read the champions.
+        "draws": draws, "baseline_draws": baseline_draws,
         "generator_family": ra.ALTERNATE_GENERATORS[GEN_FAMILY]["family"],
         "champion_arm": champ, "baseline_pick": base_champ,
         "protocol": "compute-matched 4+4 draws, same verifier pick, "
@@ -132,6 +135,18 @@ def run_one(prob: dict, keys: dict) -> dict:
 
 
 def main() -> None:
+    global OUT, GEN_FAMILY
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--generator", default="deepseek-tr",
+                    help="typed alternate generator family key")
+    ap.add_argument("--tag", default="r197s1_gen_family_probe",
+                    help="output directory name under eval/")
+    args = ap.parse_args()
+    GEN_FAMILY = args.generator
+    if GEN_FAMILY not in ra.ALTERNATE_GENERATORS:
+        raise SystemExit(f"unknown generator family {GEN_FAMILY}")
+    OUT = REPO / "eval" / args.tag
+    OUT.mkdir(exist_ok=True)
     keys = env_keys()
     rows = [json.loads(l) for l in
             CORPUS.read_text(encoding="utf-8").splitlines()

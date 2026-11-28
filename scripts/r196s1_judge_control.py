@@ -13,6 +13,7 @@ back to the candidate's slot. Gate: AUC >= 0.80 on the control set.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -22,13 +23,42 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
 
 from r186s1_ablation_run import (  # noqa: E402
-    blind_prompt, env_keys, judge_leg,
+    agnes, blind_prompt, env_keys, judge_leg,
 )
+
+
+def verdict_from_text(txt: str) -> str | None:
+    up = (txt or "").upper()
+    return ("X" if "VERDICT: X" in up else
+            "Y" if "VERDICT: Y" in up else
+            "TIE" if "VERDICT: TIE" in up else None)
 
 OUT = REPO / "eval" / "r196s1_judge_control"
 OUT.mkdir(exist_ok=True)
 CAL = REPO / "eval" / "judge_calibration.json"
-SEATS = ("deepseek-tr", "gpt6luna-ctai")
+_DEFAULT_SEATS = ("deepseek-tr", "gpt6luna-ctai")
+
+
+def blind_prompt_strict_tie(p, a, b) -> str:
+    """R198 instrument repair: the tie arm of blind_prompt was too weak
+    for the agnes seat (it never emitted TIE). This restates the SAME
+    judging task with an explicit, symmetric tie rule; it does not
+    lower any gate and is calibrated before use on the control pairs."""
+    return blind_prompt(p, a, b).replace(
+        "Answer in EXACTLY this format:\nVERDICT: X|Y|TIE\n",
+        "If neither proposal clearly dominates on BOTH physical "
+        "soundness and genuine mechanism novelty, answer TIE. "
+        "Answer in EXACTLY this format:\nVERDICT: X|Y|TIE\n")
+
+
+def _leg(seat, prompt, keys, tag):
+    """One judge vote. 'agnes-judge' is the R198 alternate-generator
+    cross-check: agnes serves as a JUDGE only while the generator is a
+    different family (R198 D1), never in the same run as its own output."""
+    if seat == "agnes-judge":
+        return verdict_from_text(agnes(prompt, keys, what=tag)) or \
+            "TYPED_JUDGE_FAILURE unparseable"
+    return judge_leg(seat, prompt, keys, tag)[0]
 
 
 def build_pairs() -> list:
@@ -48,9 +78,22 @@ def flip(v: str) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seats", default=",".join(_DEFAULT_SEATS),
+                    help="comma-separated judge seats; include "
+                         "agnes-judge for the R198 alternate-generator "
+                         "cross-check")
+    ap.add_argument("--tag", default="default",
+                    help="output filename tag (e.g. agnes-judge)")
+    ap.add_argument("--strict-tie", action="store_true",
+                    help="use the symmetric tie rule (instrument repair, "
+                         "calibrated before use on the control pairs)")
+    args = ap.parse_args()
+    seats = tuple(s.strip() for s in args.seats.split(",") if s.strip())
+    prompt_fn = blind_prompt_strict_tie if args.strict_tie else blind_prompt
     keys = env_keys()
     pairs = build_pairs()
-    outf = OUT / "legs.jsonl"
+    outf = OUT / f"legs{('_' + args.tag) if args.tag != 'default' else ''}.jsonl"
     done = {}
     if outf.exists():
         for line in outf.read_text(encoding="utf-8").splitlines():
@@ -58,14 +101,14 @@ def main() -> None:
                 d = json.loads(line)
                 done[(d["pair_id"], d["seat"], d["order"])] = d
     for pid, a, b in pairs:
-        for seat in SEATS:
+        for seat in seats:
             for order in ("XY", "YX"):
                 k = (pid, seat, order)
                 if k in done and done[k].get("verdict"):
                     continue
                 x, y = (a, b) if order == "XY" else (b, a)
                 try:
-                    v, _ = judge_leg(seat, blind_prompt(
+                    v = _leg(seat, prompt_fn(
                         "Same engineering problem; pick the stronger "
                         "mechanism proposal.", x, y), keys,
                         f"control {pid} {seat} {order}")
@@ -98,8 +141,8 @@ def main() -> None:
               for a in mw for b in mt)
     auc = num / (len(mw) * len(mt)) if mw and mt else 0.0
     summary = {
-        "record": "R196S1_JUDGE_CONTROL/1.0.0",
-        "seats": list(SEATS),
+        "record": "R196S1_JUDGE_CONTROL/1.0.0 (R198 seat variant)",
+        "seats": list(seats),
         "n_known_win": len(mw), "n_known_tie": len(mt),
         "mean_known_win_score": round(sum(mw) / len(mw), 3) if mw else 0,
         "mean_known_tie_score": round(sum(mt) / len(mt), 3) if mt else 0,
@@ -109,7 +152,7 @@ def main() -> None:
         "note": "AUC<0.80 => any all-TIE DEV result is untrustworthy; "
                 "repair the instrument before a gate claim (Art. 2/19)",
     }
-    (OUT / "SUMMARY.json").write_text(
+    (OUT / f"SUMMARY{('_' + args.tag) if args.tag != 'default' else ''}.json").write_text(
         json.dumps(summary, indent=1, ensure_ascii=False) + "\n",
         encoding="utf-8")
     print(json.dumps(summary, indent=1))
