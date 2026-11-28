@@ -174,10 +174,14 @@ def main() -> None:
         if (OUT / f"item_{p['problem_id']}.json").exists()]
     gen = sum(1 for r in done if r["genuine_AM53"])
     wins = sum(1 for r in done if r["outcome"] == "WIN")
+    family_check = ra.judge_family_check(
+        ra.ALTERNATE_GENERATORS[GEN_FAMILY]["family"],
+        ["openai", "agnes"])
     summ = {
-        "record": "R197S1_GEN_FAMILY_PROBE/1.0.0",
+        "record": "R197S1_GEN_FAMILY_PROBE/1.0.0 (R198 seat variant)",
         "generator_family": ra.ALTERNATE_GENERATORS[GEN_FAMILY]["family"],
         "judge_families": ["openai (ctai)", "agnes"],
+        "art26_family_check": family_check,
         "n": len(done), "n_target": len(rows),
         "genuine_AM53": gen, "wins_all": wins,
         "ties": sum(1 for r in done if r["outcome"] == "TIE"),

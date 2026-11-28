@@ -1,0 +1,22 @@
+{
+ "record": "R198S1_RECOVERY_RUBRIC/1.0.0 (PRE-REGISTERED)",
+ "authority": "owner D2 (rediscovery recovery-fraction rubric + separation test)",
+ "date": "2026-11-29",
+ "rubric": {
+  "unit": "per finding, per arm (evidence / no-evidence baseline)",
+  "labels": {
+   "FULL": "the proposed mechanism reproduces the true hypothesis's core causal idea AND its enabling condition; no contradiction",
+   "PARTIAL": "one of {core causal idea, enabling condition} is reproduced; the other is missing or inverted (the current SPLIT verdict)",
+   "MISS": "neither is reproduced"
+  },
+  "recovery_fraction": "(FULL + 0.5 * PARTIAL) / N",
+  "separation": "evidence recovery >= 0.30 AND evidence recovery STRICTLY > baseline recovery on N >= 20",
+  "gate": "evidence>=0.30 and separation; else gate 7 open and arm retired"
+ },
+ "judge_control": {
+  "requirement": "mechanism-match judge must reach AUC>=0.80 on known-match/known-miss controls before any recovery fraction is trusted",
+  "planned_controls": "known-match = true_hypothesis vs a committed paraphrase; known-miss = true_hypothesis(i) vs true_hypothesis(j!=i), order-swapped, two families",
+  "status": "NOT COMPLETED this round (see r198s1_round_status.json)"
+ },
+ "integrity": "rubric registered before re-scoring; no threshold weakened; SPLIT remains PARTIAL (0.5) and is never promoted to FULL"
+}
