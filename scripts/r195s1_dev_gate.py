@@ -38,15 +38,23 @@ POOL = ("departure", "relaxation", "contradiction", "plain")
 NOVEL = ("departure", "relaxation", "contradiction")
 
 
-def landed_baseline(pid: str) -> str:
+def landed_baseline(pid: str, prob: dict, keys: dict) -> tuple:
+    """The byte-authoritative landed single-shot baseline where one
+    exists (items 01-13). Items 14-24 have NO landed baseline_final in
+    any committed gen file (typed discovery this round): generate ONE
+    single-shot plain draw and label it baseline_source=GENERATED_1CALL.
+    No re-roll; the extra call is recorded and stays under the 12-call
+    gate. Never silently substitute a pipeline draw as the baseline."""
     for d in (REPO / "eval" / "r183_collider_run",
               REPO / "eval" / "r176_invention_run"):
         p = d / f"gen_{pid}.json"
         if p.exists():
             g = json.loads(p.read_text(encoding="utf-8"))
             if g.get("baseline_final"):
-                return g["baseline_final"]
-    raise FileNotFoundError(f"no landed baseline for {pid}")
+                return g["baseline_final"], "LANDED"
+    from r186s1_ablation_run import plain_prompt
+    return agnes(plain_prompt(prob), keys,
+                 what=f"{pid} baseline-single-shot"), "GENERATED_1CALL"
 
 
 def run_one(prob: dict, keys: dict) -> dict:
@@ -67,7 +75,7 @@ def run_one(prob: dict, keys: dict) -> dict:
         pass  # order below is owner-fixed, not tuned on outcomes
     champion = max(passing, key=lambda a: (len(draws[a]), -POOL.index(a))) \
         if passing else None
-    baseline = landed_baseline(pid)
+    baseline, baseline_source = landed_baseline(pid, prob, keys)
     votes, judge_meta = {}, []
     if champion:
         chosen = draws[champion]
@@ -94,13 +102,16 @@ def run_one(prob: dict, keys: dict) -> dict:
         "problem_id": pid, "status": "JUDGED",
         "route": pr.route_for_problem(prob)["router_version"],
         "champion_arm": champion,
+        "baseline_source": baseline_source,
         "selection": "BEST_OF_N_VERIFIER (4 draws, 0 critic calls)",
         "gate": {a: gate[a]["reason"] for a in POOL},
         "judges": judge_meta, "votes": votes, "outcome": outcome,
         "genuine_AM53": champion in NOVEL and outcome == "WIN",
         "fabricated_citations": sum(len(gate[a]["citation_patterns"])
                                     for a in POOL),
-        "calls": {"generator": len(POOL), "critic": 0},
+        "calls": {"generator": len(POOL) + (1 if baseline_source ==
+                                             "GENERATED_1CALL" else 0),
+                  "critic": 0},
         "wall_s": round(time.time() - t0, 1),
     }
 
