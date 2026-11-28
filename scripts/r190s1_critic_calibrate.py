@@ -34,12 +34,15 @@ CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
 OUT = REPO / "eval" / "r190s1_critic_calibration"
 OUT.mkdir(exist_ok=True)
 
-VARIANTS = ("checklist", "union", "intersection", "decomposition",
-            "batched")
-# "batched" (the DIR-4 selection critic, added by dated amendment
-# before any calibration byte — see eval/r190s1_critic_prereg.json): one
-# call per ITEM over the item's 6 candidates; each row inherits its
-# arm's flags from that single call.
+VARIANTS = ("checklist", "decomposition", "batched")
+# AM-DIR3-6 (typed run-state blockage, registered in the prereg):
+# union/intersection are STRUCTURALLY BLOCKED this session — every
+# row's qwen3.8 xkiro leg returns HTTP 429 (quota-dead two sessions
+# running), so run_critic raises on the qwen leg regardless of the
+# hy4f leg. Their 12 typed-fail union rows stay on disk as the
+# blockage evidence (never cached as measured, AM-DIR3-3). The tally
+# carries them as TYPED_TRANSPORT_BLOCKED — honest absence, never a
+# silent drop. Re-attempt only after a cheap qwen probe succeeds.
 # AM-DIR3-2 (dated pre-run amendment, registered in the prereg BEFORE
 # any calibration byte): the run order puts the owner's four named
 # variants first (single-pass, two-family union, two-family
