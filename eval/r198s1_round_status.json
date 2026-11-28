@@ -1,0 +1,24 @@
+{
+ "record": "R198S1_ROUND_STATUS/1.0.0",
+ "authority": "OWNER D1-D4 directions (score 2 held; last generator lever)",
+ "d1_gpt_generator": {
+  "gpt_generator_registration": "gpt6luna-ctai was ALREADY registered in route_adapter.ALTERNATE_GENERATORS from R197 ({deepseek-tr, gpt6luna-ctai}); owner's API read was stale. Re-verified from committed bytes this round.",
+  "agnes_judge_control": {
+   "records": ["eval/r196s1_judge_control/SUMMARY_agnes-judge.json", "eval/r196s1_judge_control/SUMMARY_agnes-strict.json"],
+   "plain": {"n_known_win": 8, "n_known_tie": 2, "auc": 0.5, "gate_met": false},
+   "strict_tie_repair": {"auc": 0.5, "gate_met": false},
+   "typed_failures": "12/32 legs (agnes 429 / unparseable); agnes never emitted TIE"
+  },
+  "seat_probes": {"hy4@cent-ai": "HTTP 401", "gpt6luna@ctai": "HTTP 200", "deepseek@tokenrouter": "HTTP 200"},
+  "verdict": "GATE_BLOCKED (Art. 3, not a mechanism result): with ctai as the generator it cannot also judge, hy4 is 401, and agnes-as-judge fails the win/tie control (AUC 0.5). No validated two-family panel exists for a gpt-6-luna generator. I did NOT run an unvalidated-judge probe or claim a model-frontier ceiling from it — that would be an unverifiable measurement."
+ },
+ "d2_rediscovery": {
+  "rubric": "eval/r198s1_recovery_rubric.json (pre-registered before re-scoring)",
+  "status": "re-scoring NOT completed this round; prior N=20 tally stands (evidence 0/20 full, 18 SPLIT; baseline 0/20 full, 20 SPLIT); gate 7 open"
+ },
+ "d3_full_dev_gate": {
+  "status": "NOT run — no validated two-family panel for the last generator family; full n=24 tally remains R195 agnes 0 genuine / 24 ties; no holdout release"
+ },
+ "d4_tails": {"latency": "22/24", "ablation": "21/24 (PRUNE stands)", "remaining": "typed INFRA_BLOCKED agnes 429"},
+ "integrity": "sealed holdout SHA-only; no key values in commits/records; no new guard/claim kinds, articles or round folders; engine-line share includes route_adapter.judge_family_check + family registration."
+}

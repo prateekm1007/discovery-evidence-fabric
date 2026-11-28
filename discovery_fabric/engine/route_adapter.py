@@ -910,6 +910,27 @@ def alternate_generator_chat(messages: List[dict], family: str,
             "usage": data.get("usage")}
 
 
+def judge_family_check(generator_family: str,
+                       judge_families: List[str]) -> Dict[str, Any]:
+    """Art. 26 typed family-separation check for an alternate-generator
+    run (R198 D1). Returns a record, never raises: `ok` is true iff every
+    judge family differs from the generator AND from each other. This
+    is the machine-readable form of the rule the probe must satisfy
+    before any blind verdict counts."""
+    judges = list(judge_families)
+    distinct = all(j != generator_family for j in judges) and \
+        len(set(judges)) == len(judges)
+    return {
+        "generator_family": generator_family,
+        "judge_families": judges,
+        "ok": distinct,
+        "reason": ("judges distinct from generator and each other"
+                   if distinct else
+                   "Art. 26 violation: judge shares a family with the "
+                   "generator or with another judge"),
+    }
+
+
 def require_registered_model(model: str) -> None:
     """Typed guard: a generation ledger that claims the registered
     route must carry the registered id (never a silently swapped
