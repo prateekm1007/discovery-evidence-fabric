@@ -125,7 +125,7 @@ def run_item(item: dict, keys: dict, with_evidence: bool) -> dict:
         calls += 1
     # blind two-family mechanism match (judges never see inspirations)
     votes = {}
-    for seat_tag in ("hy4-flash-centai", "qwen3.8-max-xkiro"):
+    for seat_tag in ("deepseek-tr", "gpt6luna-ctai"):  # AM55 live seats
         vs = []
         for order in ("XY", "YX"):
             a, b = ((hyp, item["true_hypothesis"]) if order == "XY"
