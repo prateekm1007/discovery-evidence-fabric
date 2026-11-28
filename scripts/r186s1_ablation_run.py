@@ -29,7 +29,8 @@ JUDGING (pre-declared, both families != the agnes generator, Art. 26):
   the FULL vs NO_CRITIQUE_REVISE texts (order-swapped XY/YX);
   the ITEM verdict is the panel majority (2 judges: agreement = the
   verdict; disagreement = TIE — the honest conservative read).
-  tr-deepseek is the typed tiebreak seat if a judge dies mid-run
+  AM55 re-seat: the two live families are deepseek-tr and gpt6luna-ctai
+  (hy4 401 / qwen 429 are typed unavailable); disagreement = TIE
   (rate-limited: max_tokens 2000+, 120s backoffs).
 
 PRE-DECLARED KEEP RULE (typed in the claim c-0298 BEFORE any byte):
@@ -61,32 +62,22 @@ CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
 AG_MODEL = "agnes-3.0-flash"
 
 JUDGES = {
-    "hy4-flash-centai": {
-        "base": "https://api.cent-ai.dev/v1",
-        "key_env": "CENT_AI_API_KEY",
-        "model": "hy4-flash:free",
-        "family": "hunyuan",
-        # 4000 (the r135/r184 measured reasoning-burn fix): hy4 burns the
-        # whole 2000 budget on reasoning_content and returns 200-with-EMPTY
-        # content (finish=length) on ~15K-char pair prompts; at 4000 the
-        # same prompts parse cleanly (measured this session on the real
-        # item-2 pair: empty at 2000, VERDICT: X at 4000).
-        "max_tokens": 4000,
-    },
-    "qwen3.8-max-xkiro": {
-        "base": "https://api.xkiro.com/v1",
-        "key_env": "XKIRO_API_KEY",
-        "model": "qwen/qwen3.8-max:free",
-        "family": "qwen",
-        "max_tokens": 2000,
-    },
-    # typed tiebreak seat only (rate-limited; >=2000 max_tokens)
-    "tr-deepseek": {
+    # AM55: the two LIVE families, both distinct from the agnes generator
+    # and from each other. Historical hy4(401)/qwen(429) seats are typed
+    # unavailable and retained only in the ledger, never selected here.
+    "deepseek-tr": {
         "base": "https://api.tokenrouter.com/v1",
         "key_env": "TOKENROUTER_API_KEY",
         "model": "deepseek/deepseek-v4.1-flash-1017-free",
         "family": "deepseek",
-        "max_tokens": 2600,
+        "max_tokens": 4000,
+    },
+    "gpt6luna-ctai": {
+        "base": "https://api.cantrustai.xyz/v1",
+        "key_env": "CTAI_API_KEY",
+        "model": "openai/gpt-6-luna",
+        "family": "openai",
+        "max_tokens": 4000,
     },
 }
 
@@ -157,6 +148,10 @@ def judge_leg(seat_tag, prompt, keys, what=""):
     body = {"model": j["model"], "max_tokens": j["max_tokens"],
             "temperature": 0,
             "messages": [{"role": "user", "content": prompt}]}
+    # AM55 transport knob: reasoning seats burn the cap on
+    # reasoning_content and return empty content without this.
+    if "deepseek" in j["model"]:
+        body["thinking"] = {"type": "disabled"}
     last = None
     for attempt in range(1, 5):
         st, rsp = _post(j["base"] + "/chat/completions",
@@ -276,7 +271,7 @@ def run_one(prob, keys):
     # ---- panel judging: two seats x two order-swapped passes ------
     votes = {}
     judge_meta = []
-    for seat in ("hy4-flash-centai", "qwen3.8-max-xkiro"):
+    for seat in ("deepseek-tr", "gpt6luna-ctai"):
         vals = []
         for order in ("XY", "YX"):
             a, b = ((full_text, nc_text) if order == "XY"

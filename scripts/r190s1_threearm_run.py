@@ -58,10 +58,12 @@ from discovery_fabric.engine import error_critic as ec  # noqa: E402
 OUT = REPO / "eval" / "r190s1_threearm_run"
 OUT.mkdir(exist_ok=True)
 CORPUS = REPO / "eval" / "r176_invention_corpus" / "items.jsonl"
-CALIB = REPO / "eval" / "r190s1_critic_calibration" / "summary.json"
+CALIB = (REPO / "eval" / "r190s1_critic_calibration" / "r194"
+         / "summary.json")
 
 POOL_ORDER = ("departure", "relaxation", "contradiction")
-CRITIC_FAMILY = "hy4-flash-centai"   # the calibrated kept variant's seat
+# AM55: the calibrated critic seat is the live deepseek family.
+CRITIC_FAMILY = "deepseek-tr"
 
 
 def landed_baseline(pid: str) -> str:
@@ -135,7 +137,7 @@ def run_one(prob: dict, keys: dict) -> dict:
     votes, judge_meta = {}, []
     if sel["arm"]:
         chosen = pool[sel["arm"]]
-        for seat_tag in ("hy4-flash-centai", "qwen3.8-max-xkiro"):
+        for seat_tag in ("deepseek-tr", "gpt6luna-ctai"):
             vals = []
             for order in ("XY", "YX"):
                 a, b = ((chosen, baseline) if order == "XY"
@@ -193,6 +195,9 @@ def _mk_transport(keys: dict):
         body = {"model": model, "max_tokens": max_tokens,
                 "temperature": 0,
                 "messages": [{"role": "user", "content": prompt}]}
+        # AM55: reasoning seats need thinking disabled or they return
+        # empty content at the token cap (transport-only knob).
+        body.update(ec.transport_extras(model))
         req = urllib.request.Request(
             base_url, data=json.dumps(body).encode(), method="POST",
             headers={"Authorization": f"Bearer {key}",
