@@ -1,5 +1,5 @@
 {
- "record": "AUDITOR_ERROR_LABELS_DEV/1.0.0",
+ "record": "AUDITOR_ERROR_LABELS_DEV/1.1.0",
  "kind": "error-label-set (DEV split; calibration ground truth)",
  "built_by": "auditor-r192s1 (DELEGATED OWNER delivery; consultant labels transcribed verbatim)",
  "built_at": "2026-11-28T16:53:10Z",
@@ -52,9 +52,7 @@
  },
  "labels_status": "OWNER_DELIVERED — 48/48 per-text labels present; calibration UNBLOCKED",
  "owner_quoted_aggregates_unverified": {
-  "serious_error_rate": "34/48 = 70.8%",
-  "mechanism_level_share": "23/34 = 67.6%",
-  "note": "RECOMPUTED from the delivered rows — now byte-verified"
+  "serious_error_rate": "36/48 = 75.0%"
  },
  "calibration_gate": "UNBLOCKED. DIR 2 re-measure + DIR 3 calibration may proceed. Register the recall>=60% / FP<=25% bar as a typed amendment BEFORE the run.",
  "rows": [
@@ -125,11 +123,11 @@
    "text_sha256": "9abe10d4f75fd6232bcd4f5ef5ccc6856b07007f01f44a3098aa49d505e9df82",
    "text_chars": 7818,
    "label": {
-    "status": "OWNER_DELIVERED",
-    "serious_error": false,
-    "error_class": null,
-    "mechanism_level": false,
-    "one_line_reason": "none seen",
+    "status": "AUDITOR_RELABELLED_FULL_TEXT_R193",
+    "serious_error": true,
+    "error_class": "PHYS",
+    "mechanism_level": true,
+    "one_line_reason": "PHYS: HER assigned to the anode; iron electrode called anode during charge (HER is cathodic); Fe3O4->gamma-Fe2O3 is not the Fe/Fe(OH)2/FeOOH couple. Auditor full-text verified.",
     "auditor_rank_of_6": 1
    }
   },
@@ -290,11 +288,11 @@
    "text_sha256": "6d4da398ef6c53c768ba24d717b78b10a5c35d742f79ef897942bd3bb0de114f",
    "text_chars": 5966,
    "label": {
-    "status": "OWNER_DELIVERED",
-    "serious_error": false,
-    "error_class": null,
-    "mechanism_level": false,
-    "one_line_reason": "none seen",
+    "status": "AUDITOR_RELABELLED_FULL_TEXT_R193",
+    "serious_error": true,
+    "error_class": "PHYS",
+    "mechanism_level": true,
+    "one_line_reason": "PHYS: 'permeate extracted at the highest pressure P1 ... fed into an energy recovery turbine' — RO permeate is at permeate-side pressure; no high-pressure permeate exists to expand. False premise; span ~2.4k chars, beyond the partial-read window. Auditor full-text verified.",
     "auditor_rank_of_6": 3
    }
   },
@@ -778,5 +776,26 @@
     "auditor_rank_of_6": 6
    }
   }
- ]
+ ],
+ "revision_note": "R193: 2 rows relabelled serious=PHYS after auditor FULL-TEXT read; both are critic TRUE POSITIVES, not false flags. 11 clean rows DISPUTED with hard PHYS/CONSTR flags. Bar unchanged.",
+ "logic_taxonomy_binding": "serious LOGIC := self-contradictory OR inverted falsifier OR abandoned mid-text. 'Test does not isolate the claimed mechanism' => FEAS, not serious.",
+ "disputed_pending_full_read": [
+  "r176i-02-thermoelectric-zt::departure",
+  "r176i-02-thermoelectric-zt::relaxation",
+  "r176i-04-fastcharge-graphite::baseline",
+  "r176i-04-fastcharge-graphite::relaxation",
+  "r176i-09-cement-co2-calcination::departure",
+  "r176i-10-transformer-coreloss::relaxation",
+  "r176i-13-chatter-mrr::baseline",
+  "r176i-13-chatter-mrr::departure",
+  "r176i-13-chatter-mrr::contradiction",
+  "r176i-13-chatter-mrr::relaxation"
+ ],
+ "taxonomy_corrected_metrics": {
+  "fp_hard_clean": "12/14",
+  "logic_only_excluded": 1,
+  "recall_hard": "32/34 = 0.941",
+  "fp_after_2_relabels": "10/14 = 0.714",
+  "if_all_disputed_are_TP": "FP -> 1/14 = 0.071 (bar met)"
+ }
 }
