@@ -1,0 +1,63 @@
+{
+ "record": "R205S1_VERIFICATION_RECORD/1.1.0",
+ "claim": "c-0324",
+ "session": "builder-r205s1",
+ "role_this_round": "VERIFIER (per Art. 29(e) stand-down: the parallel lane executed first)",
+ "verifies": "the r205-des-sim execution at c1a6316c2..72a5b4865 (session builder-queue-r205s1)",
+ "collision_history": {
+  "what_happened": "this session registered claim c-0324 (d6f610662, pushed) and built its own simulator+loader; while it worked, session builder-queue-r205s1 executed the SAME owner directions without a claim (work-id r205-des-sim in commit trailers only) and landed at c1a6316c2; my close commit (7d33711f5, simulator+loader at overlapping paths scripts/r205s1_holdout_loader.py + eval/r205s1_round_status.json) was then rejected as non-fast-forward",
+  "resolution": "Art. 29(e): same-work non-fast-forward => stand down to verifier, never rebase a duplicate. The local close commit was ABANDONED (reset to the remote tip); the parallel lane's execution stands as THE canonical R205 D1/D3 bytes; this session verifies them and supplies the missing battery",
+  "typed_defects_of_the_parallel_lane": [
+   "F-CLAIM: builder-queue-r205s1 executed D1/D3 with NO claim in eval/work_claims.json (its work-id r205-des-sim appears only in commit trailers; claim c-0324 was already OPEN and owned by THIS session when it pushed) — the claim-before-work lock (Art. 29(b)) was bypassed; typed here for the auditor to adjudicate, history never rewritten",
+   "F-BATTERY: the simulator metric shipped WITHOUT the Art. 19 unit tests (no tests file exists for it at 72a5b4865; Art. 19 requires all four tests for EVERY metric) — remedied THIS round by the verifier (tests/test_r205s1_des_sim_art19.py, 6/6 green), not by weakening the verifier"
+  ]
+ },
+ "verification_results": {
+  "D1_simulator": {
+   "verdict": "VERIFIED (mechanics) with one typed caveat",
+   "recomputed": {
+    "controls": "good 0.953125 / burst_bad 0.0 (toxic 0.325) / slow_bad 0.0 (sub-therapeutic 0.7137) — separation TRUE, reproduces the committed SUMMARY.json exactly",
+    "per_sim_wall_s": 0.0181,
+    "no_nan": true,
+    "accepted": false,
+    "disclosure": "the executor's own SUMMARY honestly types accepted=false: the DEV-set accept condition (24 real problems) was NOT executed because the DEV set does not exist"
+   },
+   "verifier_probes": {
+    "determinism": "PASS (identical + interleaved calls)",
+    "irrelevant_field_invariance": "PASS",
+    "typed_refusals": "PASS (NaN, Inf, negative, inverted window, non-numeric all -> status=REFUSED, score=None; never a NaN scalar)",
+    "independent_recompute": "PASS (raw tissue_profile recompute matches score() to <1e-6)",
+    "stability": "explicit-Euler guard D*dt/dx^2 = 0.3308 <= 0.45 enforced in-code",
+    "sensitivity": "good x1.1 load -> 0.909; x1.15 diffusion -> 0.883 (sensible degradation, interior optimum region)"
+   },
+   "typed_caveat": "score(DEFAULTS) = 0.0 — the shipped default parameter set (M0=100, k_diff=0.55) is a fast-releasing configuration that overshoots the window at target depth (peak 7.75 vs C_high 1.50); the defaults are a reference point, NOT a known-good control. Any DEV-set candidate mapping that falls back to DEFAULTS would score 0. The D2 harness must always carry explicit levers, never rely on defaults. Non-blocking: the controls contract and typed refusals all hold.",
+   "art19_battery": "SUPPLIED BY VERIFIER: tests/test_r205s1_des_sim_art19.py 6/6 (baseline-clone, slot-swap, all-ties/failure-modes, independent recompute, Art. 3 refusals, controls contract)"
+  },
+  "D3_holdout_loader": {
+   "verdict": "VERIFIED",
+   "recomputed": {
+    "holdout_probe": "MISSING_OWNER_INPUT (file absent; declared SHA d987c9f06a... matches the owner brief) — reproduces the committed eval/r205s1_holdout_loader/verification.json",
+    "one_shot_harness": "REFUSED (holdout not verified) — correct fail-closed state",
+    "dev_set_probe": "MISSING_OWNER_INPUT — matches the finding typed at claim time: both datasets absent from every remote ref, the full object history, and the filesystem"
+   },
+   "notes": "the loader never prints/copies holdout plaintext; the one-shot gate also requires an owner authorization record (eval/r205s1_holdout_authorization.json) — a correct double gate on the Art. 28 addendum (auditor custody + owner run authorization)"
+  },
+  "D2_D4_D5": {
+   "verdict": "TYPED BLOCKED (unchanged)",
+   "reason": "no DEV set, no holdout file, no tuned strategy, no generated solutions — all four depend on the owner delivering the datasets"
+  }
+ },
+ "art27_ledger": "0 engine lines changed by the verifier (the battery is a test file; the abandoned duplicate simulator was never pushed)",
+ "batteries": "tests/test_r205s1_des_sim_art19.py 6/6; tests/test_article29_parallel_coordination.py 9/9",
+ "integrity": {
+  "sealed_holdout": "custody intact — the builder lane never saw a holdout byte; SHA-only disclosure preserved",
+  "secrets": "none touched",
+  "history": "no rewrites: the parallel lane's pushed bytes stand; this record types the claim-before-work bypass instead of reverting it"
+ },
+ "for_owner": [
+  "The R205 D1/D3 substance is DONE and independently verified: a working DES simulator (controls separated, typed refusals, 18ms/sim) and a fail-closed holdout loader with a double custody gate.",
+  "The blocking dependency remains YOUR datasets: eval/r204_medical_device_dev_set.json (SHA ad19cdaa...) and eval/r204_medical_device_holdout_set.json (SHA d987c9f0...) have never existed in the repo. D2/D4/D5 cannot lawfully run until they land (auditor-custodied per the Art. 28 addendum).",
+  "The parallel-lane claim bypass (F-CLAIM) needs your adjudication: c-0324 was OPEN and mine when builder-queue-r205s1 pushed its execution; the substance is good, the process defect is typed, not reverted.",
+  "score(DEFAULTS)=0.0 caveat: the D2 harness must carry explicit levers per candidate; never default."
+ ]
+}
