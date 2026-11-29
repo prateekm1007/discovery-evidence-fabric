@@ -11,11 +11,24 @@ Classes (from the re-mined control-patent corpus):
   ADAPTIVE_BASAL      - circadian (dawn-phenomenon) basal scaling
   BOLUS_CALCULATOR    - meal bolus + correction for above-target glucose
   KALMAN_FILTER       - filtered CGM estimate drives the feedback loop
+  MEAL_ANTICIPATION   - pre-bolus 30 min before a announced meal event
+                        (grounded in US9757510B2: handling meal events)
+  HYPER_CORRECTION    - predictive high-glucose correction, at most once
+                        per hour (grounded in EP2425773A1 model-predictive
+                        glucose + EP3465491B1 control-to-range aggression)
+  SUPER_BOLUS         - front-loaded 1.6x meal bolus with basal reduced
+                        for 2 h afterwards (grounded in EP2973095B1
+                        insulin time-action model)
 
 All parameters of the executable mapping are fixed, declared here and
 provenance-bound to the patent class (Art. 9: labelled ASSUMPTION with a
 calibration path — the wiring test measures whether the mechanism changes
-physics; no threshold is smuggled in silently).
+physics; no threshold is smuggled in silently). The three hyper-capable
+classes were added in the R212 D2 pool-fit correction after the auditor
+found the original pool was hypo-safety and the hard episodes are
+high-carb hyperglycaemia. Constants (1.6x, 30 min, 8 U hourly cap, 1.5x
+basal) are ASSUMPTIONS selected from the cited patent principles, not
+fitted to the gate; the same episodes, metric and controls are reused.
 """
 from __future__ import annotations
 
@@ -26,10 +39,11 @@ from typing import Any, Dict, List
 
 from discovery_fabric.engine.simglucose_runner import STEPS
 
-CONTROL_VERSION = "control_mechanisms/1.0.0"
+CONTROL_VERSION = "control_mechanisms/1.1.0"
 MECHANISM_CLASSES = (
     "PREDICTIVE_SUSPEND", "MPC", "ADAPTIVE_BASAL",
     "BOLUS_CALCULATOR", "KALMAN_FILTER",
+    "MEAL_ANTICIPATION", "HYPER_CORRECTION", "SUPER_BOLUS",
 )
 CLASS_KEYWORDS = {
     "PREDICTIVE_SUSPEND": ("suspend", "hypoglycemia", "hypoglycaemia",
@@ -43,6 +57,13 @@ CLASS_KEYWORDS = {
                          "correction bolus", "meal event", "meal announcement"),
     "KALMAN_FILTER": ("kalman", "state estimate", "state variable",
                       "filtering", "estimation", "observer", "filter"),
+    "MEAL_ANTICIPATION": ("meal event", "manual bolus", "meal announcement",
+                          "pre-bolus", "meal detection", "meal"),
+    "HYPER_CORRECTION": ("predictive", "aggressiveness", "control-to-range",
+                         "target glucose", "high glucose", "future glucose",
+                         "therapy modification"),
+    "SUPER_BOLUS": ("time-action", "super bolus", "insulin action",
+                    "bolus amount", "dose control signal"),
 }
 
 
@@ -55,6 +76,15 @@ def classify_patent(title: str, snippet: str) -> str:
     at all (never a fabricated assignment).
     """
     t, s = title.lower(), (snippet or "").lower()
+    # Precedence rules (provenance-bound to literal patent titles) resolve
+    # the few short snippets where a generic keyword would steal a patent
+    # from its more specific executable class.
+    if any(w in t for w in ("meal event", "manual bolus", "meal announcement")):
+        return "MEAL_ANTICIPATION"
+    if "time-action" in t:
+        return "SUPER_BOLUS"
+    if any(w in t for w in ("therapy protocol", "autonomously determined doses")):
+        return "BOLUS_CALCULATOR"
     scores = {k: 3 * sum(t.count(w) for w in ws) + sum(s.count(w) for w in ws)
               for k, ws in CLASS_KEYWORDS.items()}
     best = max(scores, key=scores.get)
@@ -94,12 +124,19 @@ def score_hybrid_episode(patient: str, meals: List[List[float]], seed: int,
         if not (0 < base <= 5 and 0 <= bolus <= 3):
             raise ValueError("policy levers out of range")
         env, Action = _setup(patient, meals, seed)
-        meal_bolus = {}
+        meal_bolus, super_until = {}, set()
         for hour, carbs in meals:
-            meal_bolus[int(round(float(hour) * 20))] = (
-                bolus * float(carbs) / 10.0)
+            step = int(round(float(hour) * 20))
+            amount = bolus * float(carbs) / 10.0
+            if "SUPER_BOLUS" in mechs:
+                amount *= 1.6
+                super_until.update(range(step, step + 40))  # 2 h
+            if "MEAL_ANTICIPATION" in mechs and step >= 10:
+                step = step - 10  # pre-bolus 30 min before the meal
+            meal_bolus[step] = meal_bolus.get(step, 0.0) + amount
         bg_values, filtered = [], 140.0
-        suspended = 0
+        suspended, last_correction, n_corrections = 0, 0, 0
+        basal_cap = 0.35 if "HYPER_CORRECTION" in mechs else 0.2
         for step in range(STEPS):
             bg = bg_values[-1] if bg_values else 140.0
             filtered = 0.7 * filtered + 0.3 * bg
@@ -109,13 +146,22 @@ def score_hybrid_episode(patient: str, meals: List[List[float]], seed: int,
                 basal_u_min *= max(0.0, 1.0 + 0.30 * (sense - 140.0) / 100.0)
             if "ADAPTIVE_BASAL" in mechs and 4.0 <= step * 3 / 60.0 < 8.0:
                 basal_u_min *= 1.30
+            if "HYPER_CORRECTION" in mechs and sense > 180:
+                basal_u_min *= 1.5
+            if "SUPER_BOLUS" in mechs and step in super_until:
+                basal_u_min *= 0.5
             if "PREDICTIVE_SUSPEND" in mechs and sense < 110:
                 basal_u_min = 0.0
                 suspended += 1
-            basal_u_min = min(0.2, max(0.0, basal_u_min))
+            basal_u_min = min(basal_cap, max(0.0, basal_u_min))
             dose = float(meal_bolus.get(step, 0.0))
             if "BOLUS_CALCULATOR" in mechs and dose > 0 and sense > 180:
                 dose += min(2.0, (sense - 180.0) / 40.0)
+            if ("HYPER_CORRECTION" in mechs and sense > 180
+                    and step - last_correction >= 20):
+                dose += min(8.0, (sense - 140.0) / 20.0)
+                last_correction = step
+                n_corrections += 1
             _o, _r, done, info = env.step(
                 Action(basal=basal_u_min, bolus=dose))
             bg_values.append(float(info["bg"]))
@@ -132,7 +178,8 @@ def score_hybrid_episode(patient: str, meals: List[List[float]], seed: int,
             "score": round(tir - 0.5 * hypo - 0.25 * hyper - 2.0 * severe, 6),
             "tir": round(tir, 4), "hypo": round(hypo, 4),
             "hyper": round(hyper, 4), "severe_hypo": round(severe, 4),
-            "suspended_steps": suspended, "n_samples": n,
+            "suspended_steps": suspended,
+            "correction_boluses": n_corrections, "n_samples": n,
         }
     except Exception as e:  # noqa: BLE001 typed refusal
         return {"status": "REFUSED", "version": CONTROL_VERSION,
