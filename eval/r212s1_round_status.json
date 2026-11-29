@@ -1,0 +1,52 @@
+{
+ "record": "R212S1_ROUND_STATUS/1.0.0",
+ "authority": "owner directions: decisive D1 fix (executable mechanisms), hard DEV with headroom, full matched triple comparison",
+ "d1_executable_mechanisms": {
+  "status": "DONE — decisive fix applied and verified",
+  "corpus": "eval/r212s1_control_patents/control_patents.json — 24 real control-algorithm patents from Google Patents public XHR (hardware titles rejected); 0 fabricated ids",
+  "classes": "PREDICTIVE_SUSPEND, MPC, ADAPTIVE_BASAL, BOLUS_CALCULATOR, KALMAN_FILTER",
+  "binding": "19/24 patents bound into the five classes by title-weighted classification; 5 unclassified (reported, never fabricated)",
+  "engine": "discovery_fabric/engine/control_mechanisms.py — each mechanism changes the insulin actually delivered each simulator step; score_hybrid_episode replaces the 2-param decoration",
+  "wiring": "eval/r212s1_wiring.json — basal/bolus HELD FIXED within each test: at the non-saturated operating point (0.9, 0.6) all 3/3 representative episodes give distinct scores per mechanism id; at the saturated point (0.6, 0.4), hard-20 collapses to one score — disclosed as a floor/ceiling effect, not hidden",
+  "misbind": "reported per item and in SUMMARY (mean 0.0 across 24 items); unknown ids are rejected and counted, never silently dropped",
+  "verdict": "mechanism ids demonstrably reach scored physics — the R211 decoration failure is removed"
+ },
+ "d2_hard_dev": {
+  "status": "DONE — pre-registration met",
+  "record": "eval/r212s1_hard_dev/hard_dev.json",
+  "episodes": 24,
+  "profile": "very high-carb / extreme 400g loads / four extreme meals; adult + adolescent patients",
+  "frontier": "best of 8 pre-declared fixed basal/bolus settings, no mechanisms",
+  "n_headroom": 24,
+  "frontier_range": "0.0031 to 0.8339 (strictly positive, <1.0 on all 24)",
+  "primary_metric": "simglucose objective TIR - 0.5*hypo - 0.25*hyper - 2.0*severe (higher better, well-posed, not saturated)",
+  "note": "auditor pre-generation approval is an owner action; the episode set and frontier were computed from committed bytes before any generation run"
+ },
+ "d3_triple_gate": {
+  "status": "DONE — bar NOT met",
+  "record": "eval/r212s1_triple_gate/SUMMARY.json",
+  "budget": "every arm: 8 candidates and exactly 8 simulator evals; combination arm alone uses 1 LLM call; B_random and B_opt use 0 LLM calls",
+  "arms": {
+   "combination": "LLM proposes 8 hybrids of 2-3 executable mechanisms citing real patent ids, plus numeric levers",
+   "frontier": "pre-declared 8-point fixed controller grid",
+   "B_random": "8 seeded random mechanism combinations with random numeric levers",
+   "B_opt": "genuine 8-eval coordinate-descent hill-climb over the same numeric levers, no mechanisms, no LLM"
+  },
+  "table": {"frontier": {"W": 7, "T": 0, "L": 17}, "B_random": {"W": 6, "T": 0, "L": 18}, "B_opt": {"W": 4, "T": 0, "L": 20}},
+  "mean_absolute_gain_over_frontier": -0.1243,
+  "median_absolute_gain": -0.0595,
+  "mean_relative_gain": 0.0777,
+  "metric_disclosure": "rule-32 artifact: mean_relative_gain=+0.0777 is driven by tiny-denominator items (hard-20 frontier 0.0182 -> combination 0.1807 = +891%); median relative gain is -18.67%. The honest result is the absolute gain -0.1243, NOT a positive 30% edge.",
+  "nan_items": 0,
+  "median_wall_s": 51.2,
+  "misbind_mean": 0.0,
+  "bar_met": false,
+  "kill_clause": "B_opt (20W:4L) and B_random (18W:6L) BOTH beat the combination recipe; rules 30/31 deny capability credit. The tuned frontier also beats it 17W:7L.",
+  "verdict": "With mechanisms actually changing physics, on hard episodes with real headroom, and against both matched controls, executable patent-mechanism recombination is measured and FAILS the gate. This is now a valid test, not the invalid decoration test of R211. Record the ceiling; no score-4 claim."
+ },
+ "d4_holdout": {
+  "status": "NOT RUN — D3 did not pass; release trigger absent; simglucose seal 7b946b80549be17d… untouched; no plaintext requested or opened"
+ },
+ "reconciliation": "main must equal queue/dev12_r7 before close (owner D3)",
+ "integrity": "No key values in commits/records/logs; no new guard or claim kinds; no new round folders beyond r212s1; 0 fabricated patent numbers; artifact explicitly disclosed; score remains 2, gates 0/5"
+}
