@@ -7430,6 +7430,23 @@
    "note": "Owner R206 (auditor corrections accepted: stent redirect RETRACTED, phantom SHAs retracted, simglucose pre-registration APPROVED). D1: land the approved domain + datasets — tag archive/stent-lane-r205 and retire the bespoke stent artifacts (Art. 16 ledger, no history rewrite); materialize the DEV set from the auditor's episode spec (24 = adolescent#001-008 x S1/S2/S3, seed=1000+index, 24h horizon, 3-min CGM, committed with SHA 9bcf5615... for auditor verification); commit the holdout SHA-only file (327fda62..., plaintext stays in auditor custody — the auditor AUTHORED it, custody intact); fast-forward main to queue. D2: the DEV gate-4 measurement — LLM dosing policies (basal_U_per_h, bolus_U_per_10g, optional CGM-feedback gains) vs compute-matched single-shot baseline (same generator agnes-3.0-flash, same call budget), simglucose-judged objective TIR-0.5hypo-0.25hyper-2.0severe, wins = candidate scalar > baseline scalar, accept >=17/24, >=90% completion, median <=120s/<=12 calls per episode, 0 simulator NaN. D4 fallback (only if D2 <17/24): diversified policy search at matched budget. D3 TYPED BLOCKED: holdout plaintext is auditor-custodied, released only at the one-shot run after DEV passes. Art. 9: objective weights carry the prereg's labelled ASSUMPTION class. Art. 10/11: simglucose is the physics verifier; no LLM judges its own family. One generation per episode draw; byte-resumable instrument.",
    "closed_at": "2026-11-29T13:45:08Z",
    "result": "D1 DONE (stent lane retired+tagged, DEV set landed spec-exact with the materialized-SHA divergence typed, holdout SHA-only committed, main FF at close). D2 MEASURED NOT ACCEPTED: 5/24 wins (10 TIE, 9 LOSS) — budget conditions all met (100% completion, 73.4s median, 8 calls, 0 NaN); failure mechanism typed: the clinical-anchor hypo trap (both arms anchor ~0.80 U/h basal; 45-47/62-64 draws >30% hypo) + tie dominance. D3 SEALED (custody gate built, 5 typed states fixture-verified; plaintext never seen). D4 PARTIAL 9/24 (cantrustai 429 rate limit; resumable): diverse arm 4W/5L, pool selection improves 5/9 champions vs D2's 2W on the same subset. Art.19 battery 7/7; Art.29 9/9."
+  },
+  {
+   "claim_id": "c-0326",
+   "work_id": "r206s1-simglucose-dev-gate",
+   "role": "VERIFIER",
+   "kind": "measurement",
+   "status": "DONE",
+   "session_id": "builder-r206s1",
+   "claimed_at": "2026-11-29T13:46:13Z",
+   "registered_at": "2026-11-29T13:46:13Z",
+   "lease_expiry": "2026-12-01T23:59:00Z",
+   "verifies": "c-0325",
+   "note": "in-session verifier recomputation from committed bytes (Art. 29(c) recomputes, never re-runs): eval/r206s1_d2_verification.json — the D2 summary matches the 24 committed item files (wins 5=5 independent recompute; completion 24/24; median 74.3s; 8 calls max; 0 NaN). VERDICT: VERIFIED NOT ACCEPTED (5/24 < 17).",
+   "base_sha": "71d4665dc",
+   "artifact_paths": [
+    "eval/r206s1_d2_verification.json"
+   ]
   }
  ],
  "corrections": [
