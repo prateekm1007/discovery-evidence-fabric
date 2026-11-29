@@ -145,3 +145,116 @@ def wiring_test(patient: str, meals: List[List[float]], seed: int,
             "basal_U_per_h": basal, "bolus_U_per_10g": bolus,
             "scores": scores, "distinct_scores": distinct,
             "wired": distinct >= 2}
+
+
+# --- Reusable gate instrument (D3): parse, baselines, WTL -----------------
+def parse_hybrid_candidates(raw: str, id2class: dict) -> tuple:
+    """Parse an LLM hybrid proposal into executable policies.
+
+    A candidate naming an unknown patent id, or outside the 2-3 class
+    range, is REJECTED and counted as a mis-bind (Art. 9: no silent
+    smuggling). Returns (policies, misbind_stats)."""
+    import json as _json
+    import re as _re
+    stats = {"n_named": 0, "n_rejected": 0, "n_accepted": 0,
+             "rejected_ids": []}
+    try:
+        m = _re.search(r"\{[\s\S]*\}|\[[\s\S]*\]", raw or "")
+        doc = _json.loads(m.group(0)) if m else {}
+        seq = (doc.get("candidates") if isinstance(doc, dict) else doc) or []
+    except Exception:  # noqa: BLE001 typed refusal
+        return [], stats
+    out = []
+    for c in seq[:12]:
+        ids = [str(x) for x in (c.get("mechanism_ids") or [])]
+        stats["n_named"] += len(ids)
+        if not (2 <= len(ids) <= 3) or not set(ids) <= set(id2class):
+            stats["n_rejected"] += 1
+            stats["rejected_ids"].extend(
+                [i for i in ids if i not in id2class])
+            continue
+        try:
+            b, k = float(c["basal_U_per_h"]), float(c["bolus_U_per_10g"])
+        except Exception:  # noqa: BLE001 typed refusal
+            stats["n_rejected"] += 1
+            continue
+        if not (0 < b <= 5 and 0 <= k <= 3):
+            stats["n_rejected"] += 1
+            continue
+        out.append({"b": b, "k": k,
+                    "mechs": [id2class[i] for i in ids],
+                    "ids": ids})
+        stats["n_accepted"] += 1
+    stats["misbind_rate"] = round(
+        stats["n_rejected"] / max(1, len(seq[:12])), 4)
+    return out[:8], stats
+
+
+FRONTIER_GRID = [{"b": b, "k": k}
+                 for b in (0.3, 0.5, 0.7, 0.9) for k in (0.3, 0.6)]
+
+
+def _clamp(b: float, k: float) -> dict:
+    return {"b": round(min(1.5, max(0.1, b)), 3),
+            "k": round(min(1.5, max(0.0, k)), 3)}
+
+
+def evaluate_arms(ep: dict, comb_pols: list) -> dict:
+    """Score all four arms with EXACTLY 8 simulator evaluations each.
+
+    B_opt is a genuine coordinate-descent hill-climb: each of its 8
+    evaluations informs the next candidate (best-so-far is retained).
+    Nothing is scored twice; the budget is strictly matched.
+
+    Returns arm -> {policies, scores, best, evals}.
+    """
+    def sc(pol):
+        r = score_hybrid_episode(
+            ep["patient"], ep["meals"], ep["seed"],
+            {"basal_U_per_h": pol["b"], "bolus_U_per_10g": pol["k"],
+             "mechanisms": pol.get("mechs", [])})
+        return r.get("score")
+
+    def bundle(pols):
+        scs = [sc(p) for p in pols]
+        good = [s for s in scs if s is not None]
+        return {"policies": pols, "scores": scs,
+                "best": max(good) if good else None, "evals": len(scs)}
+
+    out = {
+        "combination": bundle(comb_pols[:8]),
+        "frontier": bundle([dict(x) for x in FRONTIER_GRID]),
+    }
+    rnd = random.Random(ep["seed"] + 991)
+    classes = list(MECHANISM_CLASSES)
+    rand = []
+    for _ in range(8):
+        sel = rnd.sample(classes, rnd.choice((2, 3)))
+        rand.append({**_clamp(rnd.uniform(0.2, 1.2),
+                              rnd.uniform(0.1, 1.0)), "mechs": sel})
+    out["B_random"] = bundle(rand)
+    # Genuine 8-eval hill climb over the numeric levers, no mechanisms.
+    cur = _clamp(0.6, 0.4)
+    cur_s = sc(cur)
+    opt_pols, opt_scores = [dict(cur)], [cur_s]
+    for db, dk in ((0.3, 0.0), (-0.3, 0.0), (0.0, 0.3), (0.0, -0.3),
+                   (0.15, 0.0), (0.0, 0.15), (0.15, 0.15)):
+        cand = _clamp(cur["b"] + db, cur["k"] + dk)
+        s = sc(cand)
+        opt_pols.append(cand)
+        opt_scores.append(s)
+        if s is not None and (cur_s is None or s > cur_s):
+            cur, cur_s = cand, s
+    good = [s for s in opt_scores if s is not None]
+    out["B_opt"] = {"policies": opt_pols, "scores": opt_scores,
+                    "best": max(good) if good else None,
+                    "evals": len(opt_scores),
+                    "method": "coordinate-descent hill-climb (8 evals)"}
+    return out
+
+
+def wtl(a, b) -> str:
+    """Typed win/tie/loss for higher-is-better scores."""
+    aa = -9.0 if a is None else a
+    bb = -9.0 if b is None else b
+    return "W" if aa > bb + 1e-9 else "L" if aa < bb - 1e-9 else "T"

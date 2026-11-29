@@ -25,9 +25,9 @@ PATIENTS = ["adolescent#001", "adolescent#002", "adolescent#003",
             "adolescent#004", "adult#001", "adult#002", "adult#003",
             "adult#004"]
 SCENARIOS = [
-    [[2, 90], [8, 110], [13, 120]],          # high-carb day
-    [[2, 60], [6, 90], [10, 80], [16, 90]],  # four meals
-    [[1, 40], [5, 120], [11, 100], [18, 80]],  # early + late
+    [[2, 250], [8, 300], [13, 350]],          # very high-carb day
+    [[2, 400], [8, 400], [13, 400]],          # extreme load
+    [[2, 300], [7, 350], [12, 300], [18, 250]],  # four extreme meals
 ]
 FRONTIER_GRID = [
     {"basal_U_per_h": b, "bolus_U_per_10g": c}
