@@ -1,0 +1,41 @@
+{
+ "record": "R201_FINAL_ARCHIVE_DECISION/1.0.0",
+ "authority": "owner R203 D1: 'If no new generator is available, accept the score-2 ceiling on the 9/10 ladder and write eval/r201_final_archive_decision.json documenting that the brief's gate-4 requirement (>=17/24 genuine wins) is not met on any available generator, and that the owner has not provided an <owner_decision> to retire the ladder.'",
+ "decision_context": "D1 offered two paths. Path (a) was CHOSEN and EXECUTED TO COMPLETION this round (claim c-0319, eval/r203s1_dev_gate/): the ctai balance restored live at draw scale and the full n=24 compute-matched DEV gate ran on gpt-6-luna with the deepseek machine judge — 0 WIN / 24 TIE / 0 LOSS, genuine_AM53 = 0. This document is therefore NOT the D1b 'no generator available' archive; it is the D1 ACCEPTANCE record written after path (a) measured its result: the gate-4 requirement is not met on ANY AVAILABLE GENERATOR, which is exactly the documented state D1's accept clause requires.",
+ "gate_4_requirement": {
+  "bar": ">=17/24 genuine AM53 wins on the compute-matched DEV baseline, measured on a validated two-family judge + auditor blind-read",
+  "agnes_generator": {
+   "result": "0/24 genuine (R195, validated panel, judge control AUC 0.938)",
+   "bytes": "eval/r195s1_dev_gate/"
+  },
+  "gpt6luna_generator": {
+   "result": "0/24 on the machine leg (R203s1, claim c-0319; 0 WIN / 24 TIE / 0 LOSS)",
+   "bytes": "eval/r203s1_dev_gate/",
+   "caveat": "PENDING_AUDITOR — the Claude leg has not blind-read these texts; but the machine leg alone shows 0 candidates even reach the auditor stage (a genuine win requires a machine WIN first), so no auditor outcome can produce >=17/24 from these bytes"
+  },
+  "deepseek_generator": {
+   "result": "0/8 on an UNVERIFIED judge panel (R197/R199); the panel cannot be completed — its machine-judge seat (hy4) is 401 INFRA_BLOCKED and the only live machine seat (deepseek free variant) is same-family as the generator (Art. 26 forbids)",
+   "bytes": "eval/r197s1_gen_family_probe/, eval/r199s1_deepseek_auditor_panel/",
+   "status": "OPEN, not completable on current seats"
+  },
+  "hy4_generator": "never measured — hy4@cent-ai 401 invalid_api_key on the exact owner-delivered key (digest a5beece70d05), re-probed R200/R201/R202/R203, INFRA_BLOCKED stands"
+ },
+ "score_2_ceiling": {
+  "ladder": "9/10 gate structure per the brief's standing rules",
+  "score": 2,
+  "gates_met": "0/5 (gate 4 open, gate 6 blocked behind gate 4, gate 7 open at 0.156 < 0.30, gates 8/9 early)",
+  "basis": "the score-2 ceiling is now measured on TWO complete generator families (agnes 0/24 validated; gpt-6-luna 0/24 machine leg this round) plus one incomplete family (deepseek, seat-blocked)"
+ },
+ "owner_decision_status": "ABSENT — no <owner_decision> block retiring the ladder has been provided. Per the brief's standing rules the 9/10 ladder structure REMAINS ACTIVE at score 2. This record does NOT retire anything; it documents the measured ceiling and the pending owner choice.",
+ "what_would_change_the_picture": [
+  "an <owner_decision> block retiring the ladder or redirecting the program (owner action)",
+  "a NEW generator family added to CREDENTIALS with a live seat and a distinct-family machine judge",
+  "hy4 key repair (would unblock the deepseek-generator panel AND provide a non-deepseek machine judge seat)",
+  "a recipe change that alters the strategy-arm-vs-baseline separation itself (the 24/24 TIE pattern says the judge cannot separate them on ANY item — the gap is not marginal)"
+ ],
+ "integrity": {
+  "sealed_holdout": "SHA-only custody unchanged (seal 81a7b768…); gate 4 failed so the holdout is unreleased",
+  "no_new": "no new guard/claim kinds, articles or round folders; this is a documentation record on the D1 accept path",
+  "secrets": "digests only; .env.keys gitignored"
+ }
+}
