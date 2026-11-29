@@ -1,0 +1,39 @@
+{
+ "record": "R204_MEDICAL_DEVICE_PREREGISTRATION/1.0.0",
+ "status": "PENDING_AUDITOR — no generation runs before approval (the owner's accept condition)",
+ "authority": "owner R204 D4: pre-register ONE medical device sub-domain with a deterministic, open-source, CPU-only simulator; scalar objective <5s per candidate; known-good and known-bad controls",
+ "proposed_sub_domain": "closed-loop insulin dosing (artificial-pancreas controller tuning) for type-1 diabetes",
+ "simulator": {
+  "package": "simglucose 0.2.11",
+  "license": "BSD-3-Clause (open source, GitHub jxx123/simglucose)",
+  "models": "UVA/Padova T1D patient model (the FDA-accepted in-silico trial standard), Dexcom G4 sensor noise model, Insulet pump; adolescent#001 as the tuning patient",
+  "install": "pip install simglucose (pulls gym 0.9.4; sandbox pinned setuptools<81 for the legacy pkg_resources import — recorded in the caveats)",
+  "cpu_only": true,
+  "deterministic": "verified: same seed -> identical episode, byte-equal objective (0.7792 twice)"
+ },
+ "episode_protocol": {
+  "horizon": "24 h simulated, 3-minute steps (480 CGM samples)",
+  "meals": "45 g at 2 h, 70 g at 8 h, 80 g at 13 h (CustomScenario)",
+  "candidate": "(basal_u_h, bolus_U_per_10g_carb) dosing policy; extensible to CGM-feedback gains in a second stage",
+  "objective": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54) — one scalar per episode",
+  "objective_class": "labelled ASSUMPTION (Art. 9 owner exception): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights and confirm the control ordering is invariant (it is: the failure modes are disjoint — no-bolus fails hyper-only, over-bolus fails hypo-only)",
+  "wall_time_measured_s": 1.74,
+  "wall_time_requirement_s": 5.0
+ },
+ "controls_measured": {
+  "known_good": "basal 0.6 U/h + 0.4 U/10g bolus -> objective +0.7792 (TIR 0.91, no hyper, mild late hypo)",
+  "known_bad_no_bolus": "basal 0.6 U/h, zero bolus -> objective -0.0677 (TIR 0.15, 85% hyperglycemia)",
+  "known_bad_over_bolus": "basal 0.6 U/h + 1.0 U/10g bolus -> objective -0.3003 (49% hypoglycemia)",
+  "separation_margins": "good - no_bolus = 0.8469; good - over_bolus = 1.0795",
+  "interior_optimum": "the sweep shows a real interior optimum (0.6/0.4 ~ 0.78) with failure modes on BOTH sides — the search problem is non-trivial and cannot be solved by monotone scaling"
+ },
+ "generalization_axis": "the fixed good control degrades on unseen patients (adolescent#002 0.242, adult#001 0.440 vs 0.779 on the tuning patient) — patient transfer is the fresh-problem axis (Art. 13); the sealed test would score candidate strategies on UNSEEN patients only",
+ "why_this_beats_the_current_recipe_judging": "directly addresses the measured cause 1 of the r203s1 24/24 TIE pattern (eval/r203s1_tie_pattern_analysis.md): the strategy arm-vs-baseline comparison becomes SIMULATOR-judged on a numeric objective the judge cannot tie on, instead of LLM-judged on prose the judge is told to score while ignoring the only axis the arms differ on",
+ "preregistered_falsification_contract": {
+  "kill_condition": "if the best simulator-gated strategy does not beat the known-good control objective (0.7792) by >= 0.05 on the TUNING patient after the pre-declared budget (24 candidates x 2 arms), AND does not beat the fixed-control baseline on >= 2 of 3 held-out patients, the simulator-gated lane is retired per Art. 20 and the result recorded",
+  "budget": "one run per candidate (deterministic, no seeds to burn); 24 candidates per arm; no re-rolls (the simulator's determinism makes re-rolls pointless — any re-measure reproduces the same scalar)",
+  "no_tuning_on_holdout": "all strategy search on adolescent#001 only; adolescent#002/adult#001/child#001 scored once at close (Art. 13)"
+ },
+ "art26_note": "generation (agnes or an approved seat) and scoring are SEPARATED BY CONSTRUCTION here — the simulator is the verifier, no LLM judges its own family's output; the two-family panel requirement does not apply to the simulator's scalar",
+ "requested_auditor_approval": "approve this sub-domain + objective + controls, or redirect (the owner's three decision options in the archive decision remain open and unaffected)"
+}

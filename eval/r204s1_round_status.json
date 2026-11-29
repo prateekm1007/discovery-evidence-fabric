@@ -1,0 +1,46 @@
+{
+ "record": "R204S1_ROUND_STATUS/1.0.0",
+ "session": "builder-r204s1",
+ "claim": "c-0321 (EXECUTOR; verifier record to follow per Art. 29(c))",
+ "work": "r204s1-audit-response — the owner's five R204 directions",
+ "base_sha": "07e84f6b0",
+ "authority": "owner R204 audit brief (D1-D5)",
+ "d1_refs_reconciliation": {
+  "finding": "ALREADY SATISFIED when the brief arrived — the divergence the auditor verified (main 7cccf558a vs queue 91e649730, 4 commits apart) was a mid-R202 snapshot; the R202-close inventory-repair push (07e84f6b0) landed on main, queue and claims/next simultaneously",
+  "evidence": "git ls-remote at round start: refs/heads/main = refs/heads/queue/dev12_r7 = refs/claims/next = 07e84f6b08 (all three; verified again at this round's close)",
+  "action": "no merge needed; recorded here and in the ledger entry with the SHA trail"
+ },
+ "d2_coder_report_restored": {
+  "path": "eval/r203s1_coder_report.md",
+  "basis": "strictly from committed bytes: eval/r203s1_dev_gate/SUMMARY.json, eval/r203s1_round_status.json, eval/r201_final_archive_decision.json, the c-0319/c-0320 claim records, and the session commits b55c81696/81571ec92/91e649730",
+  "note": "the r203s1 session committed its round status but no report reached the owner brief — typed as a reporting gap, now closed; nothing new measured in the report"
+ },
+ "d3_tie_pattern_analysis": {
+  "path": "eval/r203s1_tie_pattern_analysis.md",
+  "evidence": "eval/r203s1_tie_evidence.json (recomputed from the 24 committed item JSONs by scripts/r204s1_tie_evidence.py; no generation, no re-run)",
+  "measured_conclusion": "three converging causes: (1) strategy arms differ from baselines on length/structure (median 2.62x, +4.5 numeric params) — the one axis the blind judge prompt explicitly discounts — while converging on the same mechanisms (Jaccard 0.402 paired vs 0.310 random-other-baseline control); (2) champion selection is length-based (max verifier-passing; departure won 24/24 by construction of its prompt's extra sections); (3) the both-orders WIN rule converts weak signal into TIEs (correct conservative design; the same judge separates ablation pairs 3W/19T/2L and scores control pairs at AUC 1.0)",
+  "verdict": "structural and solvable, with one possibly-fundamental residue (corpus ceiling: if every problem has a small set of known-good mechanisms, no prompt strategy separates); four falsifiable recipe changes proposed, each with a kill condition and a decisive falsification measurement"
+ },
+ "d4_medical_device_preregistration": {
+  "path": "eval/r204_medical_device_preregistration.json (status PENDING_AUDITOR — no generation runs before approval)",
+  "validation_bytes": "eval/r204_medical_device_validation.json + scripts/r204s1_medical_device_validation.py",
+  "measured": "simglucose 0.2.11 (BSD-3-Clause, UVA/Padova T1D model): deterministic (byte-equal repeat), CPU-only, 1.74 s per 24h 3-meal episode (<5 s requirement); known-good control +0.779 vs no-bolus -0.068 (85% hyper) vs over-bolus -0.300 (49% hypo); interior optimum with failure modes on both sides; fixed control degrades on unseen patients (0.242/0.440) — the Art. 13 generalization axis; pre-registered kill condition: best strategy must beat +0.779 by >=0.05 on the tuning patient AND the fixed-control baseline on >=2/3 held-out patients, else the lane retires per Art. 20",
+  "units_bug_disclosed": "the first validation pass used basal U/h where simglucose expects U/min (100x overdose -> both controls hypoglycemic, separation inverted); caught by the clinical sanity check, fixed, re-measured — the committed validation bytes are the corrected run (Art. 5 disclosure)"
+ },
+ "d5_ledger_entry": {
+  "path": "eval/r204s1_ledger_entry_R203s1.json",
+  "class": "BUILDER-PROVIDED status entry for the auditor-owned AUDIT_LEDGER.json (the ledger lives on audit/* branches, latest score4-ratification @ 4e86e94e9; this entry is offered on the queue lineage for the auditor to adopt — the 1b17003e5 V101 precedent); content: R203s1 gate-4 measurement 0/24, score 2 unchanged, refs reconciliation SHA trail, next steps per the owner's three decision options"
+ },
+ "art27_capability_budget": {
+  "engine_changed_lines": 0,
+  "other_changed_lines": "see the commit stat (analysis documents, restored coder report, ledger entry, round status, validation + preregistration records, two scripts)",
+  "engine_line_share_measured": 0.0,
+  "share_exception_reason": "typed exception (the Art. 27 disclosure class): audit-response round — every deliverable gates an owner/auditor decision (D1 the refs reconciliation record, D2 the missing coder report, D3 the tie-pattern diagnosis that redirects the recipe, D4 the pre-registration that needs approval BEFORE any engine work, D5 the ledger entry); no engine change is lawful before the D4 approval, and the D4 harness itself is a validated instrument, not engine code"
+ },
+ "integrity": {
+  "sealed_holdout": "SHA-only custody unchanged (seal 81a7b768…)",
+  "secrets": "no key bytes in any record or commit message; digests only; .env.keys gitignored",
+  "no_new": "no new guard/claim kinds, articles or round folders",
+  "constitution": "v3.3.0 re-read in full before this commit (digest 153ac62efca36c2d, unchanged)"
+ }
+}

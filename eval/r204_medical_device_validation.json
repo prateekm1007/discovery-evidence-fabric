@@ -1,0 +1,64 @@
+{
+ "record": "R204_MEDICAL_DEVICE_VALIDATION/1.0.0",
+ "package": "simglucose 0.2.11 (pip; BSD-3-Clause; Kovatchev/UVA T1D models — the standard open T1D simulator)",
+ "sub_domain": "closed-loop insulin dosing (artificial pancreas controller tuning), adolescent#001 UVA/Padova model",
+ "requirements": {
+  "deterministic": true,
+  "open_source_cpu_only": true,
+  "objective_lt_5s": true,
+  "good_vs_bad_separation": true
+ },
+ "measured": {
+  "sim_horizon_hours": 24.0,
+  "meals_g_carbs": {
+   "2h": 45,
+   "8h": 70,
+   "13h": 80
+  },
+  "step_minutes": 3,
+  "known_good_control": {
+   "objective": 0.7792,
+   "tir": 0.9083,
+   "hypo_frac": 0.0917,
+   "hyper_frac": 0.0,
+   "severe_hypo_frac": 0.0417,
+   "insulin_total_U": 22.2,
+   "n_steps": 480,
+   "wall_s": 1.74
+  },
+  "known_bad_control_no_bolus": {
+   "objective": -0.0677,
+   "tir": 0.1458,
+   "hypo_frac": 0.0,
+   "hyper_frac": 0.8542,
+   "severe_hypo_frac": 0.0,
+   "insulin_total_U": 14.4,
+   "n_steps": 480,
+   "wall_s": 1.77
+  },
+  "known_bad_control_over_bolus": {
+   "objective": -0.3003,
+   "tir": 0.5135,
+   "hypo_frac": 0.4865,
+   "hyper_frac": 0.0,
+   "severe_hypo_frac": 0.2853,
+   "insulin_total_U": 29.49,
+   "n_steps": 333,
+   "wall_s": 1.35
+  },
+  "separation_margin_no_bolus": 0.8469,
+  "separation_margin_over_bolus": 1.0795,
+  "interior_optimum_evidence": "dosage sweep: 0.6 U/h + 0.4 U/10g -> 0.779; no-bolus -> -0.068 (hyper); 1.0 U/10g -> -0.300 (hypo): an interior optimum with failure modes on both sides — a real search problem, not a saturated ceiling",
+  "cross_patient_fixed_control": "adolescent#001 0.779 / adolescent#002 0.242 / adult#001 0.440 — the fixed control degrades on unseen patients (the generalization axis for the search)"
+ },
+ "objective_definition": {
+  "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54), over one 24h 3-meal episode (160 CGM samples)",
+  "class": "labelled ASSUMPTION (Art. 9 owner exception): penalty weights follow clinical-risk ordering (severe hypo worst), values are assumptions with a calibration path (recompute with 2x/0.5x weights; the good-vs-bad ordering must be invariant — it is: no-bolus fails on hyper, over-bolus fails on hypo, the good control fails on neither)",
+  "candidate_space": "(basal_u_h, bolus_U_per_10g) continuous parameters, extensible to CGM-feedback gains; an LLM-proposed dosing strategy is mapped to these parameters and the simulator scores it — the strategy arm-vs-baseline comparison becomes simulator-judged, not LLM-judged"
+ },
+ "caveats": [
+  "simglucose pulls gym 0.9.4 (legacy pkg_resources API) — sandbox pinned setuptools<81 to import; reproducible",
+  "the simulator is a VALIDATION harness for candidate dosing strategies; NO generation runs before auditor approval"
+ ],
+ "verdict": "HARNESS VALIDATED"
+}
