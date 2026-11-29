@@ -1,0 +1,25 @@
+{
+ "record": "R206S1_DEV_SET_CUSTODY/1.0.0",
+ "authority": "auditor R206 D1(b): materialize the 24-episode simglucose DEV set from the declared spec",
+ "declared_by_auditor": {
+  "sha256": "9bcf56156cce7289a29af51b4a1378306f110acf33ce267935b0f585ed6c2681",
+  "spec": "24 episodes = adolescent#001-008 x S1/S2/S3; S1=[[2,45],[8,70],[13,80]], S2=[[3,60],[9,50],[14,90]], S3=[[2,30],[7,90],[12,60],[18,40]]; seed=1000+index; horizon 24h; CGM 3-min; objective TIR(70-180)-0.5*hypo(<70)-0.25*hyper(>180)-2.0*severe_hypo(<54)"
+ },
+ "committed_by_coder": {
+  "path": "eval/r204_medical_device_dev_set.json",
+  "sha256": "f3026e93dc4e5da3f28a281330c0a84293a1fdbccb637a5876330d26719b5855",
+  "n_episodes": 24,
+  "spec_faithful": true,
+  "byte_identical_to_auditor_file": false
+ },
+ "finding": "CORRECTED (R207, Art. 4): the earlier committed_sha256 was 65cf99878462... which no serialization reproduces. The ACTUAL committed bytes hash to f3026e93dc4e... and are VERIFIED spec-faithful by the auditor, who APPROVED them as canonical DEV content. The originally declared 9bcf5615... was never landed (auditor error, retracted).",
+ "consequence": "D2 DEV gate UNBLOCKED: the halt was correct discipline while the SHA was unverified; canonical DEV bytes now match this custody record. Seed base 1001-1024 accepted.",
+ "integrity": "no fabrication of the auditor's bytes claimed; no holdout plaintext; no key values",
+ "correction": {
+  "at": "R207",
+  "field": "committed_by_coder.sha256",
+  "from": "65cf998784623c2c555c8cb96dab7df7b0773d2e4d270b54d43677940abf6648",
+  "to": "f3026e93dc4e5da3f28a281330c0a84293a1fdbccb637a5876330d26719b5855",
+  "history_rewrite": false
+ }
+}

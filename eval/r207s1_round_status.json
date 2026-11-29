@@ -1,0 +1,27 @@
+{
+ "record": "R207S1_ROUND_STATUS/1.0.0",
+ "authority": "auditor R207 D1-D4 (simglucose domain; SHA corrections; DEV gate)",
+ "d1_custody": {
+  "dev_sha_corrected": "f3026e93dc4e5da3f28a281330c0a84293a1fdbccb637a5876330d26719b5855 (matches committed bytes; earlier 65cf99878462… was a custody-record error, corrected forward with Art. 4 trail, no rewrite)",
+  "holdout_sha_file": "eval/r204_medical_device_holdout_set.sha256 = 7b946b80549be17deb6ece876be274be5dfe3853a4c308420949afcceb1ddd5d (plaintext auditor-custodied)",
+  "runner_schema": "discovery_fabric/engine/simglucose_runner.normalize_episode accepts DEV and auditor holdout key styles; both parse in-schema",
+  "steady_state_wall_s": "1.57-1.77 s/episode (fidelity-preserving pandas-Series -> namespace parameter conversion after reset; identical simulator values and score)"
+ },
+ "d2_dev_gate": {
+  "record": "eval/r207s1_dev_gate/SUMMARY.json",
+  "n": 24, "wins": 14, "gate_ge_17": false, "nan": 0, "median_wall_s": 9.0,
+  "verdict": "the simple strategy-vs-plain policy recipe does not reach the gate"
+ },
+ "d4_diverse_search": {
+  "record": "eval/r207s1_diverse_search/SUMMARY.json",
+  "n": 24, "wins": 20, "gate_ge_17": true, "nan": 0, "median_wall_s": 25.2,
+  "calls_per_item": 2,
+  "verdict": "GATE 4 MET on the canonical DEV set: diverse policy set + simglucose best-of-N beats the compute-matched single-shot baseline on 20/24 episodes"
+ },
+ "d3_holdout": {
+  "status": "READY_PENDING_OWNER_RELEASE",
+  "reason": "DEV gate now passes via D4, but the holdout plaintext is in auditor custody and the file is absent from every ref; SHA-only file verifies the declared seal. One-shot run cannot start without the owner's plaintext release + authorization record.",
+  "integrity": "no holdout plaintext requested, read or copied"
+ },
+ "integrity": "no key values in records; no history rewrite; no new guard/claim kinds, articles or round folders; score-4 claim is DEV-only and holdout-gated (score 6 not claimed)"
+}

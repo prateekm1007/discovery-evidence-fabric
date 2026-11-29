@@ -1,4 +1,13 @@
-"""discovery_fabric/engine/drug_eluting_stent_simulator.py — R205
+"""RETIRED (R206, owner retraction) — archive/stent-lent-r205.
+
+The stent redirect had NO owner authority (the owner decision gives the
+sub-domain choice to the CODER, who pre-registered simglucose), and the
+bespoke simulator is NOT open-source (owner clause b). This module is
+kept ONLY as tagged archive evidence (Art. 16 accounting); it is NOT on
+any production path and no new run may consume it. The compliant domain
+is simglucose in eval/r204_medical_device_preregistration.json.
+
+discovery_fabric/engine/drug_eluting_stent_simulator.py — R205
 medical-device physics simulator (drug-eluting coronary stents).
 
 Deterministic, CPU-only, no external solver, no network, no GPU. Three

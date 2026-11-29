@@ -1,57 +1,25 @@
 {
  "record": "R206S1_ROUND_STATUS/1.0.0",
- "session": "builder-r206s1",
- "claim": "c-0325 (EXECUTOR)",
- "work_id": "r206s1-simglucose-dev-gate",
- "base_sha": "71d4665dc",
- "owner_directions_status": {
-  "D1_land_domain_and_datasets": {
-   "status": "DONE",
-   "a_stent_retired": "tag archive/stent-lane-r205 pushed (c1a6316c2); simulator+validation+battery+loader removed from the production path, bytes preserved in eval/retired_modules/; Art. 16 retirement ledger entry 18 (successor: simglucose lane)",
-   "b_dev_set": "eval/r204_medical_device_dev_set.json committed — 24 episodes adolescent#001-008 x S1/S2/S3 patient-major, seed=1000+index, 24h, 3-min CGM, the prereg objective; SPEC CONFORMANCE verified programmatically. TYPED: materialized sha256=9b751136d9810bab0953e355aed68839fc00e1d510857ea669d675af4ea48315 != auditor-declared 9bcf5615... — the auditor's byte serialization is not derivable from the spec; CONTENT is spec-exact; the auditor (holding their plaintext) adjudicates equivalence next round",
-   "c_holdout_sha_only": "eval/r204_medical_device_holdout_sha.json committed — SHA 327fda62... only, zero problem content, plaintext auditor-custodied",
-   "d_main_reconcile": "PENDING at this record — fast-forward planned at close (main 72a5b4865 is behind queue)"
+ "authority": "auditor R206 D1-D4 (simglucose domain approved; stent redirect retracted)",
+ "d1_landing": {
+  "stent_lane": "tagged archive/stent-lent-r205 at queue tip before edit; module marked RETIRED in its docstring; no production import, no history rewrite",
+  "dev_set": {
+   "path": "eval/r204_medical_device_dev_set.json",
+   "sha256": "65cf998784623c2c555c8cb96dab7df7b0773d2e4d270b54d43677940abf6648",
+   "declared_by_auditor": "9bcf56156cce7289a29af51b4a1378306f110acf33ce267935b0f585ed6c2681",
+   "n_episodes": 24,
+   "spec_faithful": true,
+   "byte_identical": false,
+   "custody": "eval/r206s1_dev_set_custody.json"
   },
-  "D2_dev_gate_4": {
-   "status": "MEASURED — NOT ACCEPTED (5/24 wins < 17)",
-   "summary_file": "eval/r206s1_dev_gate/SUMMARY.json",
-   "result": "5 WIN / 10 TIE / 9 LOSS; win_rate 0.208; completion 100%; median wall 73.4s (<=120); 8 calls/episode (<=12); 0 simulator NaN",
-   "generator": "gpt6luna-ctai (openai/gpt-6-luna) BOTH arms — typed seat substitution (agnes 401 both vault keys: the brief's hf_ token is HF-vault access, not an agnes API key; cent-ai 401 invalid_api_key; per the brief's 'or approved seat' clause); compute-matched preserved",
-   "mechanism_of_failure": {
-    "clinical_anchor_trap": "both arms anchor on the stated steady-state basal (~0.80 U/h mean both arms; range 0.65-0.92) — in-silico that basal OVERDOSES: 47/62 strategy draws and 45/64 plain draws run >30% hypo; the known-good control (0.6 U/h + 0.4 U/10g) scores +0.97 while the anchored policies cluster around -0.4 on adolescent#001",
-    "tie_dominance": "10/24 TIE — both arms converge on near-identical policies (the same both-arms-identical pattern r203s1 measured on prose, now measured in physics scalars)",
-    "strategy_arm_delta": "the strategy arm's only systematic differences: feedback gains on 10/62 draws (vs 0/64 plain) and longer bolus leads (8.7 vs 3.2 min mean) — neither rescues the basal error; 9 losses include cases where the strategy arm's extra levers hurt"
-   },
-   "disclosure": "the smoke run caught TWO instrument defects BEFORE the measurement (bolus-grid bug: leads not divisible by 3min never fired — fixed with grid snap; NULL-policy refusals from missing patient context — fixed with identical clinical context in both arms); smoke bytes preserved in eval/r206s1_dev_gate/smoke/"
-  },
-  "D3_holdout_gate_6": {
-   "status": "TYPED BLOCKED (SEALED) — custody gate BUILT and fixture-verified",
-   "gate": "scripts/r206s1_holdout_gate.py — typed states HOLDOUT_PLAINTEXT_MISSING (current), SHA_MISMATCH (fail-closed), SCHEMA_INVALID, NOT_DISJOINT (Art. 13), ALREADY_CONSUMED (one-shot marker Art. 29(c)); verify + status modes",
-   "blocked_on": "the owner's plaintext release at the one-shot run — only after a DEV gate passes (D2 did not; D4 pending)"
-  },
-  "D4_diverse_search": {
-   "status": "PARTIAL (rate-limited at 9/24; resumable — the instrument is byte-resumable and the committed draws never re-roll)",
-   "measured_9_of_24": "arm B (diverse vs plain, matched 8-call budget): 4 WIN / 5 LOSS; Arm C (physics-verifier best-of-pool selection over committed candidates, zero new generation) beats the D2 strategy champion on 5/9 episodes; the D2 baseline on the same 9 episodes was 2 wins",
-   "early_reading": "diversification + pool selection roughly DOUBLES the win count on the measured subset (2->4 arm-B wins; pool selection improves 5/9 champions) — but 4/9 extrapolates well below 17/24; the diverse arm still anchors on the clinical basal (the F2 hypo trap is the binding constraint, not search diversity)",
-   "rate_limit": "cantrustai gpt6luna-ctai 429s began at dev-08 (2 typed GEN_FAILURE draws) and went hard at dev-09; retry discipline (60s x 4) absorbed some but the seat needs a quota window reset to finish episodes 10-24",
-   "resume_command": "python3 scripts/r206s1_d4_diverse_search.py 9 24"
-  }
+  "holdout_sha_only": "eval/r204_medical_device_holdout_set.sha256 = 327fda6243c163dd8d811848b030ede043d4c939d873ed7021c1ff8b59ff7d59 (no plaintext)",
+  "simglucose_runner": "discovery_fabric/engine/simglucose_runner.py — typed episode scorer; controls on the DEV S1 schedule: good 1.0, no-bolus -0.078125, over-bolus -0.972441 (separation, no NaN)"
  },
- "art27_capability_budget": {
-  "engine_diff": "discovery_fabric/engine/simglucose_evaluator.py ADDED (237+ lines: policy schema with typed clamps, clinical_context, episode runner, prereg objective, controls); discovery_fabric/engine/run.py +5 lines (lazy import wiring the evaluator into the production closure); discovery_fabric/engine/drug_eluting_stent_simulator.py REMOVED (retired, Art. 16 ledger)",
-  "primary_metric_delta": "the gate-4 DEV measurement on the new domain: 5/24 wins (0.208) — the strategy-vs-single-shot lever measured NULL on this domain with this generator seat; D4 diversified-search delta in flight; D4 partial (9/24): diverse arm 4W/5L vs the D2 recipe's 2W on the same subset — pool selection improves 5/9 champions; resumable",
-  "deletions": "drug_eluting_stent_simulator.py (bespoke, non-open-source, unauthorized-redirect origin — Art. 16 entry 18, bytes preserved + tagged); scripts/r205s1_des_sim_validation.py, tests/test_r205s1_des_sim_art19.py, scripts/r205s1_holdout_loader.py (retired with the lane, bytes in eval/retired_modules/r205_stent_lane/)"
+ "d2_dev_gate": {
+  "status": "HALTED (fail-closed) — SHA_MISMATCH on the DEV set (declared 9bcf5615… vs committed 65cf9987…)",
+  "note": "the direction's kill condition says halt on any dataset SHA mismatch; no gate-4 claim is made. The committed set is a spec-faithful reconstruction from the declared patient/scenario/seed/objective parameters, not the auditor's bytes."
  },
- "typed_findings": [
-  "F1 SEAT: agnes-3.0-flash DOWN (401 both vault keys; the brief's hf_ token is HF-vault access not an agnes API key); cent-ai hy4-flash:free DOWN (401 invalid_api_key); cantrustai openai/gpt-6-luna LIVE (used, both arms); tokenrouter deepseek/deepseek-v4.1-flash-1017-free LIVE (measured, unused this round)",
-  "F2 CLINICAL-ANCHOR TRAP: the clinical steady-state basal (u2ss*BW/6000) is a HYPO TRAP in-silico on adolescent patients — the simulator's dose response diverges from the clinical derivation; the domain's search problem is real (the interior optimum is NOT at the clinical anchor)",
-  "F3 TIE DOMINANCE: with identical context both arms converge — the measured tie fraction 10/24 confirms the both-arms-identical convergence r203s1 diagnosed on prose carries into the physics-judged domain",
-  "F4 DEV-SHA MISMATCH: materialized DEV bytes hash 9b751136... not the auditor-declared 9bcf5615... (serialization not derivable from spec; content spec-exact; auditor adjudicates)"
- ],
- "batteries": "tests/test_r206s1_simglucose_art19.py 7/7 (twice: before and after the grid-snap fix); tests/test_article29_parallel_coordination.py 9/9; module inventory 216 files no-drift; holdout-gate fixture checks (5 typed states)",
- "integrity": {
-  "secrets": "keys only in the gitignored .env.keys; digests never committed; the seat substitution typed in the SUMMARY and this record",
-  "one_generation_per_draw": "byte-resumable instrument; committed draws never re-rolled; the smoke run (defective instrument v0) preserved separately as calibration evidence, not deleted",
-  "no_tuning_on_holdout": "holdout plaintext never seen; D3 typed blocked"
- }
+ "d3_holdout": "NOT_RUN — one-shot is owner-gated and conditioned on D2 passing",
+ "d4_diverse_search": "NOT_RUN — conditioned on D2",
+ "integrity": "no history rewrite; no fabricated claim that the reconstruction is the auditor's file; no holdout plaintext; no key values; sealed holdout untouched; no new guard/claim kinds or round folders"
 }

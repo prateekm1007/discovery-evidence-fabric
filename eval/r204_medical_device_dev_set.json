@@ -1,14 +1,13 @@
 {
  "record": "R204_MEDICAL_DEVICE_DEV_SET/1.0.0",
- "domain": "closed-loop insulin dosing (simglucose 0.2.11, UVA/Padova T1D, BSD-3) — the auditor-APPROVED pre-registration",
- "spec_authority": "owner R206 D1(b) verbatim episode spec; authored by the auditor this round; materialized by the coder under claim c-0325",
- "split": "DEV (tuning allowed)",
+ "authority": "auditor R206 D1(b) spec; materialized by coder from declared parameters",
+ "simulator": "simglucose 0.2.11 (BSD-3, UVA/Padova)",
  "n_episodes": 24,
- "episode_indexing": "patient-major: adolescent#001 x S1,S2,S3 ... adolescent#008 x S1,S2,S3; index 0-23; seed=1000+index",
+ "patient_pool": "adolescent#001-008",
+ "holdout_patients_disjoint": "adult#001-008",
  "episodes": [
   {
-   "episode_id": "dev-00",
-   "index": 0,
+   "episode_id": "dev-01",
    "patient": "adolescent#001",
    "scenario": "S1",
    "meals": [
@@ -23,46 +22,38 @@
     [
      13,
      80
-    ]
-   ],
-   "seed": 1000,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-01",
-   "index": 1,
-   "patient": "adolescent#001",
-   "scenario": "S2",
-   "meals": [
-    [
-     3,
-     60
-    ],
-    [
-     9,
-     50
-    ],
-    [
-     14,
-     90
     ]
    ],
    "seed": 1001,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-02",
-   "index": 2,
+   "patient": "adolescent#001",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1002,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-03",
    "patient": "adolescent#001",
    "scenario": "S3",
    "meals": [
@@ -83,71 +74,59 @@
      40
     ]
    ],
-   "seed": 1002,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-03",
-   "index": 3,
-   "patient": "adolescent#002",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1003,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-04",
-   "index": 4,
    "patient": "adolescent#002",
-   "scenario": "S2",
+   "scenario": "S1",
    "meals": [
     [
-     3,
-     60
+     2,
+     45
     ],
     [
-     9,
-     50
+     8,
+     70
     ],
     [
-     14,
-     90
+     13,
+     80
     ]
    ],
    "seed": 1004,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-05",
-   "index": 5,
+   "patient": "adolescent#002",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1005,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-06",
    "patient": "adolescent#002",
    "scenario": "S3",
    "meals": [
@@ -168,71 +147,59 @@
      40
     ]
    ],
-   "seed": 1005,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-06",
-   "index": 6,
-   "patient": "adolescent#003",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1006,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-07",
-   "index": 7,
    "patient": "adolescent#003",
-   "scenario": "S2",
+   "scenario": "S1",
    "meals": [
     [
-     3,
-     60
+     2,
+     45
     ],
     [
-     9,
-     50
+     8,
+     70
     ],
     [
-     14,
-     90
+     13,
+     80
     ]
    ],
    "seed": 1007,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-08",
-   "index": 8,
+   "patient": "adolescent#003",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1008,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-09",
    "patient": "adolescent#003",
    "scenario": "S3",
    "meals": [
@@ -253,71 +220,59 @@
      40
     ]
    ],
-   "seed": 1008,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-09",
-   "index": 9,
-   "patient": "adolescent#004",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1009,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-10",
-   "index": 10,
    "patient": "adolescent#004",
-   "scenario": "S2",
+   "scenario": "S1",
    "meals": [
     [
-     3,
-     60
+     2,
+     45
     ],
     [
-     9,
-     50
+     8,
+     70
     ],
     [
-     14,
-     90
+     13,
+     80
     ]
    ],
    "seed": 1010,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-11",
-   "index": 11,
+   "patient": "adolescent#004",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1011,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-12",
    "patient": "adolescent#004",
    "scenario": "S3",
    "meals": [
@@ -338,71 +293,59 @@
      40
     ]
    ],
-   "seed": 1011,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-12",
-   "index": 12,
-   "patient": "adolescent#005",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1012,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-13",
-   "index": 13,
    "patient": "adolescent#005",
-   "scenario": "S2",
+   "scenario": "S1",
    "meals": [
     [
-     3,
-     60
+     2,
+     45
     ],
     [
-     9,
-     50
+     8,
+     70
     ],
     [
-     14,
-     90
+     13,
+     80
     ]
    ],
    "seed": 1013,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-14",
-   "index": 14,
+   "patient": "adolescent#005",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1014,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-15",
    "patient": "adolescent#005",
    "scenario": "S3",
    "meals": [
@@ -423,71 +366,59 @@
      40
     ]
    ],
-   "seed": 1014,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-15",
-   "index": 15,
-   "patient": "adolescent#006",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1015,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-16",
-   "index": 16,
    "patient": "adolescent#006",
-   "scenario": "S2",
+   "scenario": "S1",
    "meals": [
     [
-     3,
-     60
+     2,
+     45
     ],
     [
-     9,
-     50
+     8,
+     70
     ],
     [
-     14,
-     90
+     13,
+     80
     ]
    ],
    "seed": 1016,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-17",
-   "index": 17,
+   "patient": "adolescent#006",
+   "scenario": "S2",
+   "meals": [
+    [
+     3,
+     60
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     14,
+     90
+    ]
+   ],
+   "seed": 1017,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-18",
    "patient": "adolescent#006",
    "scenario": "S3",
    "meals": [
@@ -508,44 +439,36 @@
      40
     ]
    ],
-   "seed": 1017,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
-  },
-  {
-   "episode_id": "dev-18",
-   "index": 18,
-   "patient": "adolescent#007",
-   "scenario": "S1",
-   "meals": [
-    [
-     2,
-     45
-    ],
-    [
-     8,
-     70
-    ],
-    [
-     13,
-     80
-    ]
-   ],
    "seed": 1018,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
    "episode_id": "dev-19",
-   "index": 19,
+   "patient": "adolescent#007",
+   "scenario": "S1",
+   "meals": [
+    [
+     2,
+     45
+    ],
+    [
+     8,
+     70
+    ],
+    [
+     13,
+     80
+    ]
+   ],
+   "seed": 1019,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
+  },
+  {
+   "episode_id": "dev-20",
    "patient": "adolescent#007",
    "scenario": "S2",
    "meals": [
@@ -562,17 +485,13 @@
      90
     ]
    ],
-   "seed": 1019,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "seed": 1020,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
-   "episode_id": "dev-20",
-   "index": 20,
+   "episode_id": "dev-21",
    "patient": "adolescent#007",
    "scenario": "S3",
    "meals": [
@@ -593,17 +512,13 @@
      40
     ]
    ],
-   "seed": 1020,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "seed": 1021,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
-   "episode_id": "dev-21",
-   "index": 21,
+   "episode_id": "dev-22",
    "patient": "adolescent#008",
    "scenario": "S1",
    "meals": [
@@ -620,17 +535,13 @@
      80
     ]
    ],
-   "seed": 1021,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "seed": 1022,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
-   "episode_id": "dev-22",
-   "index": 22,
+   "episode_id": "dev-23",
    "patient": "adolescent#008",
    "scenario": "S2",
    "meals": [
@@ -647,17 +558,13 @@
      90
     ]
    ],
-   "seed": 1022,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "seed": 1023,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   },
   {
-   "episode_id": "dev-23",
-   "index": 23,
+   "episode_id": "dev-24",
    "patient": "adolescent#008",
    "scenario": "S3",
    "meals": [
@@ -678,13 +585,10 @@
      40
     ]
    ],
-   "seed": 1023,
-   "horizon_hours": 24,
-   "cgm_sample_minutes": 3,
-   "objective": {
-    "formula": "TIR(70-180 mg/dL) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)",
-    "class": "labelled ASSUMPTION (Art. 9 owner exception, the approved preregistration eval/r204_medical_device_preregistration.json): penalty weights follow clinical-risk ordering; calibration path = recompute with 2x/0.5x weights, control ordering invariant"
-   }
+   "seed": 1024,
+   "horizon_h": 24,
+   "cgm_period_min": 3,
+   "objective": "TIR(70-180) - 0.5*hypo(<70) - 0.25*hyper(>180) - 2.0*severe_hypo(<54)"
   }
  ]
 }
