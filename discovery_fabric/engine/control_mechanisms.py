@@ -32,20 +32,30 @@ MECHANISM_CLASSES = (
     "BOLUS_CALCULATOR", "KALMAN_FILTER",
 )
 CLASS_KEYWORDS = {
-    "PREDICTIVE_SUSPEND": ("predictive", "suspend", "hypoglycemia prediction",
-                           "low glucose suspend"),
-    "MPC": ("model predictive", "mpc", "predictive control", "horizon"),
-    "ADAPTIVE_BASAL": ("adaptive basal", "basal rate", "circadian",
-                       "dawn phenomenon"),
-    "BOLUS_CALCULATOR": ("bolus calculator", "carbohydrate", "bolus dose",
-                         "correction bolus"),
-    "KALMAN_FILTER": ("kalman", "state estimate", "filtering", "estimation"),
+    "PREDICTIVE_SUSPEND": ("suspend", "hypoglycemia", "hypoglycaemia",
+                           "low glucose", "safeguard", "insulin limit",
+                           "safety response", "stop insulin"),
+    "MPC": ("model predictive", "mpc", "horizon", "predictive control",
+            "cost function", "optimization", "model-based", "controller"),
+    "ADAPTIVE_BASAL": ("basal", "adaptive", "circadian", "dawn",
+                       "time-action", "basal rate", "infusion rate"),
+    "BOLUS_CALCULATOR": ("bolus", "carbohydrate", "meal", "dose determination",
+                         "correction bolus", "meal event", "meal announcement"),
+    "KALMAN_FILTER": ("kalman", "state estimate", "state variable",
+                      "filtering", "estimation", "observer", "filter"),
 }
 
 
 def classify_patent(title: str, snippet: str) -> str:
-    text = (title + " " + snippet).lower()
-    scores = {k: sum(text.count(w) for w in ws)
+    """Title-weighted keyword classification into executable classes.
+
+    Titles carry 3x weight because snippets are short and can mention
+    neighbouring concepts. Every real control patent is assigned to its
+    dominant class; UNCLASSIFIED is returned only when no class matches
+    at all (never a fabricated assignment).
+    """
+    t, s = title.lower(), (snippet or "").lower()
+    scores = {k: 3 * sum(t.count(w) for w in ws) + sum(s.count(w) for w in ws)
               for k, ws in CLASS_KEYWORDS.items()}
     best = max(scores, key=scores.get)
     return best if scores[best] > 0 else "UNCLASSIFIED"
