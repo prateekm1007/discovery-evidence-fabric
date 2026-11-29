@@ -1,0 +1,23 @@
+{
+ "record": "R205S1_ROUND_STATUS/1.0.0",
+ "authority": "owner Directions 1-5 (medical-device DES domain)",
+ "d1_simulator": {
+  "status": "BUILT + VALIDATED ON OWN CONTROLS; DEV ACCEPT NOT EXECUTED",
+  "module": "discovery_fabric/engine/drug_eluting_stent_simulator.py (drug_eluting_stent_simulator/1.0.0)",
+  "model": "burst + Higuchi-like diffusion release; 1-D diffusion-clearance tissue field C(t,x); therapeutic-window scalar with release-completion factor",
+  "validation": "eval/r205s1_des_sim_validation/SUMMARY.json — controls good 0.953125, burst_bad 0.0, slow_bad 0.0; separation true; no NaN; 0.0265 s per simulation (<5 s); 3 controls in 0.106 s",
+  "blocker": "eval/r204_medical_device_dev_set.json absent from every ref; declared SHA ad19cdaa99d6... cannot be verified; no 24-problem accept run performed and no dataset fabricated"
+ },
+ "d2_dev_generation": {
+  "status": "NOT_RUN — DEV set missing (Art. 3 typed refusal, not a gate result)",
+  "note": "no generation or simulator judging on invented items"
+ },
+ "d3_holdout_loader": {
+  "status": "IMPLEMENTED; VERIFICATION REFUSED",
+  "module": "scripts/r205s1_holdout_loader.py",
+  "result": "eval/r205s1_holdout_loader/verification.json — MISSING_OWNER_INPUT for eval/r204_medical_device_holdout_set.json (declared SHA d987c9f06ace...); one-shot harness REFUSED pending SHA verification + owner run authorization"
+ },
+ "d4_holdout_gate": {"status": "NOT_RUN — holdout file absent"},
+ "d5_rediscovery": {"status": "NOT_RUN — conditioned on DEV/holdout execution"},
+ "integrity": "no dataset fabricated; no holdout plaintext in any record; sealed holdout untouched; no key values; no new guard/claim kinds or round folders; typed infra/missing states kept distinct from scientific results"
+}
