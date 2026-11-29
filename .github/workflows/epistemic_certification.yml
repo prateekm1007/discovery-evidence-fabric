@@ -121,6 +121,13 @@ jobs:
           fetch-depth: 0  # Full history needed for credential scan and artifact audit
           ref: ${{ github.event.inputs.commit_sha || github.ref }}
 
+      - name: Fetch all branches (audit-ref consumers)
+        # Art. 22 verifier + r103/r115/r30 tests read committed bytes from
+        # origin/audit/* refs; actions/checkout fetch-depth:0 fetches ONLY
+        # the checked-out branch, so without this step every main push fails
+        # the Art. 22 real-bytes step (the r11_queue_surface precedent).
+        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune --quiet
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
