@@ -1,0 +1,52 @@
+{
+ "record": "R210S1_PH_MIN_STATUS/1.0.0",
+ "claim": "c-0329 (EXECUTOR, r210s1-ph-min-gate) + c-0330 (VERIFIER, r211-combination)",
+ "session": "builder-r210s1",
+ "authority": "owner R210 D1 (the last untested lever) + the auditor's R211 pivot D1 verification",
+ "ph_min_gate": {
+  "record": "eval/r210s1_ph_gate/SUMMARY.json",
+  "n": 24,
+  "wins": 15,
+  "losses": 6,
+  "ties": 3,
+  "incomplete": 0,
+  "nan_candidate_scores": 0,
+  "median_wall_s": 152.5,
+  "max_gen_calls_per_episode": 2,
+  "accept_condition": {
+   "wins_ge_17_of_24": false,
+   "completion_ge_90pct": true,
+   "zero_nan_scores": true,
+   "median_wall_le_120s": false,
+   "calls_le_12": true
+  },
+  "verdict": "NOT ACCEPTED — no edge. P(X>=15|coin)=0.154 (not significant; the same tally as the 15/24 controller-space run). The owner's kill rule FIRES: the ceiling is comprehensively confirmed across EVERY lever of the recipe (prose 0/24, 2-param 13/24, controller 15/24, closed-loop 12/24, ph_min 15/24). STOP prompt/space tuning; ESCALATE to the owner (stronger generator access, a different goal, or accept the ceiling); no further tuning round. The pivot to combinatorial patent recombination (R211) is now the active direction — consistent with the kill rule."
+ },
+ "wall_bar_note": "the <=120 s median bar is unreachable on this seat's transport (tokenrouter-free ~65 s/generation x 2 sequential calls = ~130 s floor; the bar was calibrated on the agnes seat, 58.2 s median in R208) — typed infra constraint (Art. 15), not a budget inflation; the <=12-call bar passes at 2 calls/episode.",
+ "run_events_typed": [
+  "the session break killed the background run at 19/24 (typed infra; no episode re-rolled — byte-resume from committed DONE items)",
+  "dev-15 ARM_FAILURE re-attempted on resume: the plain arm's first draw produced no valid set (PARSE_FAILURE on a truncated draw); the episode never completed, so the re-attempt is a resume of a never-scored episode, not a re-roll; the failed attempt cost 1 wasted plain call (never scored, never tallied)",
+  "smoke finding (repaired before the run, zero DONE items affected): max_tokens 4000 truncated the controller-schema draws mid-list ('Expecting , delimiter' at char 419) — raised to 8000; smoke re-run clean (dev-01 WIN, both arms 8 candidates, ph_min exercised on both sides: diverse 0-45, plain 0-25)"
+ ],
+ "observation_for_auditor": "the ph_min and controller measurements share the best recorded diverse-vs-plain tally (both 15/24): the diverse arm dominates episodes where the plain arm's best-of-8 lands near-zero controllers on the rich 8-lever space (e.g. dev-01: 1.0 vs -0.04). Still below the 17/24 gate on both — no edge per the rule — but the pattern (plain prompting underperforms on rich spaces) is consistent and relevant to the pivot's D2 baseline design: a plain-prompting baseline on a rich mechanism list may under-require the combination arm. The lane's three-baseline table (r210s1_round_status.json: strategy vs plain 6W/12T/6L; 4-eval optimizer beats the engine 17L:5W) is the same finding from a different angle.",
+ "r211_pivot_status": {
+  "executor": "builder-queue-r211s1 (the parallel lane) — canonical per Art. 29(e): 24-patent corpus (patents.google.com XHR query), 23 usable mechanisms extracted (agnes seat), combinator engine (discovery_fabric/engine/patent_combinator.py) + DEV harness (scripts/r211s1_combination_dev.py); committed at 5eba870be",
+  "verifier": "builder-r210s1 (claim c-0330, eval/r211s1_verification.json): 0/24 title mismatches — NO FABRICATION (live re-fetch of every number; the session's v1 finding that LLM patent-number memory fetches to DIFFERENT inventions is why number authenticity was the primary check); 2 JP-language pages UNVERIFIED-ENGLISH; mechanism grounding 20/24 at >=30% term coverage; independent 36-patent corpus committed as cross-check material (zero number overlap — complementary retrieval methods); D2 harness readiness confirmed",
+  "typed_findings_for_auditor": [
+   "11/24 corpus entries are insulin-DEVICE hardware patents (Medtronic MiniMed reservoirs/seals, Roche/Sanofi micropumps) with no literal insulin-domain terms in the live title+abstract — device-domain but weak dosing-control relevance for a simglucose-scored D2",
+   "the D2 harness's bar_met omits the <=120 s median and <=12-call bars (the auditor's D2 accept includes them)",
+   "mechanism_ids are prompt-side context only: the scored physics is (basal, bolus) — the auditor's D2 design as written; any combination edge is measured at the dosing-parameter level, not the mechanism-physics level"
+  ],
+  "d2_next": "the combination-vs-single-mechanism DEV run (compute-matched, both arms best-of-8) is the next measurement; the lane's harness is ready and byte-resumes; no D2 run was started by this session (single executor per work item — the lane owns it)"
+ },
+ "art27_capability_budget": {
+  "engine_lines_changed_this_session": 0,
+  "disclosure": "measurement + verification round (the established probe/precision/custody exception): the round's code delta is the ph_min gate instrument, the verifier, the corpus builder and the records — no engine behavior change; the engine's last change is the lane's patent_combinator.py at 5eba870be",
+  "primary_metric_delta": "no capability change to the engine; the round's measurements: ph_min gate 15/24 (no edge, kill rule fired) and the D1 verification (corpus authentic, findings typed)"
+ },
+ "seat_and_infra_typed": [
+  "sandbox restored AGAIN from the R149-era snapshot before this round (65 orphaned files archived to untracked_backup_r210/); vault restored from the brief; deps reinstalled (setuptools<81, simglucose 0.2.11, pint, cantera, mapie)",
+  "cantrustai 429 DAILY across both probes this round; tokenrouter-free LIVE (~65 s/generation, the run seat); agnes 401; cent-ai 401 (the lane's session carries the working agnes seat — cross-session transport isolation)",
+  "pre-commit refused the first corpus commit (z-ai banner prefix made search_bytes/q9.json non-JSON, check c-0054) — the corpus search bytes were kept uncommitted in this session's copy; the lane's canonical corpus committed first and this session pivoted to VERIFIER (no duplicate canonical artifact)"
+ ]
+}
