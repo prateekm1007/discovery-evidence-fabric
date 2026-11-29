@@ -101,6 +101,31 @@ def separation_check(evidence: List[str], baseline: List[str]) -> Dict[str, Any]
                     "else gate 7 open (no measured value-add)"}
 
 
+def tally_panels(records: List[Dict[str, Any]], novel_arms: tuple,
+                 status_field: str = "status") -> Dict[str, Any]:
+    """Tally COMPLETE machine+auditor panels for an AM53 genuine-win
+    gate. Only COMPLETE panels count; a PENDING_AUDITOR record is a
+    typed absence, never a tie and never a win. Ties are excluded from
+    the genuine count (the owner's bar counts WINS only)."""
+    complete = [r for r in records if r.get(status_field) == "COMPLETE"]
+    pending = [r for r in records if r.get(status_field) != "COMPLETE"]
+    wins = sum(1 for r in complete if r.get("outcome") == "WIN")
+    ties = sum(1 for r in complete if r.get("outcome") == "TIE")
+    losses = sum(1 for r in complete if r.get("outcome") == "LOSS")
+    genuine = sum(1 for r in complete
+                  if r.get("outcome") == "WIN"
+                  and r.get("champion_arm") in novel_arms)
+    n = len(complete)
+    return {
+        "n_complete": n, "n_pending": len(pending),
+        "wins": wins, "ties": ties, "losses": losses,
+        "genuine_AM53": genuine,
+        "completion": round(n / len(records), 3) if records else 0.0,
+        "bar_ge_17": genuine >= 17,
+        "integrity": "PENDING_AUDITOR never counted as TIE, WIN or LOSS",
+    }
+
+
 def panel_record(pair_id: str, generator_family: str,
                  machine_seat: str, machine_verdict: str,
                  auditor_verdict: str | None = None) -> Dict[str, Any]:
