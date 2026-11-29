@@ -25,6 +25,84 @@ STEPS = 480  # 24 h at 3-min CGM samples
 warnings.filterwarnings("ignore")  # gym/pkg_resources deprecation noise
 
 
+def simulate_trace(patient: str, meals: List[List[float]], seed: int,
+                   basal_u_h: float, bolus_u_per_10g: float) -> Dict[str, Any]:
+    """One episode with a FULL glucose trace, for closed-loop refinement.
+    Reuses score_episode's validated physiology; the trace is sampled at
+    the same 3-min CGM cadence and never alters the objective."""
+    r = score_episode(patient, meals, seed, basal_u_h, bolus_u_per_10g)
+    if r.get("status") != "OK":
+        return r
+    # Re-run with the same deterministic seed to collect the trace
+    # (a second, byte-identical episode — no re-roll, same inputs).
+    import datetime as _dt
+    import random as _rnd
+    from simglucose.simulation.scenario import CustomScenario
+    from simglucose.simulation.env import T1DSimEnv
+    from simglucose.patient.t1dpatient import T1DPatient
+    from simglucose.sensor.cgm import CGMSensor
+    from simglucose.actuator.pump import InsulinPump
+    from simglucose.controller.base import Action
+    import types as _types
+    _rnd.seed(seed)
+    env = T1DSimEnv(
+        T1DPatient.withName(patient),
+        CGMSensor.withName("Dexcom", seed=seed),
+        InsulinPump.withName("Insulet"),
+        CustomScenario(start_time=_dt.datetime(2020, 1, 1),
+                       scenario=[(float(h), float(c)) for h, c in meals]))
+    env.reset()
+    env.patient._params = _types.SimpleNamespace(**{
+        k: v for k, v in env.patient._params.items()})
+    meal_bolus = {}
+    for hour, carbs in meals:
+        meal_bolus[int(round(float(hour) * 20))] = (
+            bolus_u_per_10g * float(carbs) / 10.0)
+    trace = []
+    for step in range(STEPS):
+        _o, _rw, done, info = env.step(Action(
+            basal=float(basal_u_h) / 60.0,
+            bolus=float(meal_bolus.get(step, 0.0))))
+        trace.append({"hour": round(step * 3 / 60.0, 2),
+                      "bg_mg_dl": round(float(info["bg"]), 1)})
+        if done:
+            break
+    return {**r, "trace": trace}
+
+
+def diagnose_trace(result: Dict[str, Any]) -> str:
+    """Typed, deterministic diagnosis of a glucose trace: WHERE (hour
+    bands) and WHY-direction (hypo vs hyper) the policy failed. Used as
+    the feedback signal in closed-loop generation (R209 D1)."""
+    if result.get("status") != "OK" or not result.get("trace"):
+        return "TRACE_UNAVAILABLE: no diagnosis possible"
+    bands = {"hypo": [], "hyper": [], "severe": []}
+    for pt in result["trace"]:
+        bg, h = pt["bg_mg_dl"], pt["hour"]
+        if bg < 54:
+            bands["severe"].append(h)
+        elif bg < 70:
+            bands["hypo"].append(h)
+        elif bg > 180:
+            bands["hyper"].append(h)
+
+    def span(hours):
+        return (f"{min(hours):.1f}-{max(hours):.1f}h" if hours else "none")
+
+    return (
+        "TRACE DIAGNOSIS: "
+        f"score={result['score']}; "
+        f"severe_hypo(<54) {span(bands['severe'])}; "
+        f"hypo(54-70) {span(bands['hypo'])}; "
+        f"hyper(>180) {span(bands['hyper'])}; "
+        f"TIR={result['tir']}. "
+        + ("Reduce insulin / shift bolus later."
+           if bands["severe"] or bands["hypo"] else
+           "Increase meal coverage or move bolus earlier."
+           if bands["hyper"] else "In range throughout; preserve policy.")
+    )
+
+
 def score_controller_episode(patient: str, meals: List[List[float]],
                              seed: int, policy: Dict[str, Any]) -> Dict[str, Any]:
     """R208 D2: score a CGM-feedback CONTROLLER policy.
