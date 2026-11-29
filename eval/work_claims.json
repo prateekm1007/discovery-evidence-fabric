@@ -7486,6 +7486,24 @@
     "eval/r208s1_verification.json"
    ],
    "note": "VERIFIER recompute from committed bytes (Art. 29(c): recomputes, never re-runs): tally 13/1/10 W/T/L matches the SUMMARY's 13 wins; compute-matched 8v8 budget on every OK row; scalar spot-checks on 3 items x both arms match to 1e-9; the no-edge mechanism is the AM53 ceiling effect. Verifier's disjoint engine additions (sign-fixed control law + ph_min + parse_policy_set, battery 8/8) merged on top so the D2 controller run is valid on either instrument; the ph_min lever gap vs the owner's D2 naming is typed in the verification record."
+  },
+  {
+   "claim_id": "c-0329",
+   "work_id": "r210s1-ph-min-gate",
+   "role": "EXECUTOR",
+   "kind": "measurement",
+   "status": "OPEN",
+   "session_id": "builder-r210s1",
+   "claimed_at": "2026-11-29T17:07:49Z",
+   "registered_at": "2026-11-29T17:07:49Z",
+   "lease_expiry": "2026-12-02T23:59:00Z",
+   "base_sha": "9048432c5",
+   "artifact_paths": [
+    "scripts/r210s1_ph_gate.py",
+    "eval/r210s1_ph_gate/SUMMARY.json",
+    "eval/r210s1_status.json"
+   ],
+   "note": "Owner R210 D1: run the ONE untested lever — the ph_min PREDICTION HORIZON the owner's R208 D2 naming specified but the canonical controller instrument omitted. Full controller space WITH ph_min (basal, bolus, kp, ki, ph_min, bolus lead; kd/target optional per the evaluator schema), BOTH arms best-of-8 from ONE call each (same seat, same schema, same facts), 8 simulator evals per arm per episode, NO harness grid (owner clause c: shortfalls typed, never padded). ACCEPT: >=17/24 diverse wins, 0 NaN, median <=120s / <=12 calls; main=queue. KILL (the expected outcome given closed-loop=12/24): if no edge, the ceiling is comprehensively confirmed across every lever — STOP prompt/space tuning, escalate to the owner, no further tuning round. D2: holdout stays SEALED (7b946b80); nothing requested. Engine basis: the sign-fixed evaluator (feedback_basal + ph_min, battery tests/test_r208s1_controller_art19.py 8/8) at the base tip; the alternative instrument preserved at eval/r208s1_probe/ is the template. Sandbox-restore recovery typed in the round status (R149-era snapshot again; orphans archived, vault restored from the brief, deps reinstalled)."
   }
  ],
  "corrections": [
@@ -8246,6 +8264,11 @@
    "registered_at": "2026-11-29T14:58:10Z",
    "role": "BUILDER",
    "note": "compute-matched DEV gate re-run round (owner R208 verdict: the 20/24 was best-of-8 vs best-of-1, REJECTED per AM53); successor session of builder-r206s1"
+  },
+  "builder-r210s1": {
+   "registered_at": "2026-11-29T17:07:49Z",
+   "role": "BUILDER",
+   "note": "the ph_min prediction-horizon gate round (owner R210 verdict: every generation mechanism measured no-edge — 2-param 13/24, controller 15/24, closed-loop 12/24, prose 0/24; ph_min is the single untested lever); successor session of builder-r208s1"
   }
  },
  "trailer_violations": [
