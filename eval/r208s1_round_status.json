@@ -1,0 +1,23 @@
+{
+ "record": "R208S1_ROUND_STATUS/1.0.0",
+ "authority": "auditor R208 D1-D3 (compute-matched gate, controller enrichment, holdout sequencing)",
+ "d1_compute_matched": {
+  "record": "eval/r208s1_matched_gate/SUMMARY.json",
+  "protocol": "BOTH arms: 1 LLM call -> 8 policies -> 8 simglucose evals, best-of-N; no harness grid; typed GEN_PARSE_FAILURE retried on resume, never counted as a verdict",
+  "n": 24, "n_ok": 24, "wins": 13, "gate_ge_17": false, "nan": 0,
+  "median_wall_s": 58.2,
+  "verdict": "the earlier 20/24 was candidate count (8 vs 1), not recipe capability; matched budget gives 13/24 — no edge"
+ },
+ "d2_controller_space": {
+  "record": "eval/r208s1_controller_search/SUMMARY.json",
+  "protocol": "both arms use the CGM-feedback controller schema (basal, bolus, kp, ki, timing shift), best-of-8, same 1-call/8-eval budget",
+  "n": 24, "wins": 15, "gate_ge_17": false, "nan": 0,
+  "median_wall_s": 51.0,
+  "verdict": "controller enrichment raises 13 -> 15 wins but does not reach 17/24; per the owner's kill clause the recipe adds no demonstrated capability win here — measured ceiling recorded, no score-4 claim"
+ },
+ "d3_holdout": {
+  "status": "NOT_RUN — no compute-matched DEV pass; owner withheld release and the plaintext is absent from all refs",
+  "integrity": "no release requested this round"
+ },
+ "integrity": "no synthetic grid fallback; no fabricated candidates; no holdout plaintext; no key values; sealed holdout SHA-only; no new guard/claim kinds, articles or round folders; score 2 stands"
+}

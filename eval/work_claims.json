@@ -7453,7 +7453,7 @@
    "work_id": "r208s1-matched-dev-gate",
    "role": "EXECUTOR",
    "kind": "measurement",
-   "status": "OPEN",
+   "status": "DONE",
    "session_id": "builder-r208s1",
    "claimed_at": "2026-11-29T14:58:10Z",
    "registered_at": "2026-11-29T14:58:10Z",
@@ -7466,7 +7466,26 @@
     "tests/test_r208s1_controller_art19.py",
     "eval/r208s1_status.json"
    ],
-   "note": "Owner R208. ACCEPTED the auditor verdict: the R207 20/24 is best-of-8 vs best-of-1 (candidate-budget advantage, AM53) — REJECTED; matched-budget negatives 5/24 and 14/24 stand; no gate-4 claim. D1: re-run the DEV gate COMPUTE-MATCHED — BOTH arms return a best-of-8 policy set from ONE call each, simulator-selected (8 sim evals per arm per episode, same seat, same calls); the hardcoded deterministic grid fallback is REMOVED (owner clause c: the LLM generates the candidates, not the harness; shortfalls typed, never padded); accept >=17/24 diverse wins, completion >=0.90, 0 NaN, median <=120s / <=12 calls. D2 (if D1 shows no edge): extend the candidate space to the prereg's CGM-feedback dynamic controller (proportional/integral gains, prediction horizon, bolus timing), compute-matched best-of-8 both arms. D3: holdout stays SEALED (7b946b80, auditor custody); no release without a COMPUTE-MATCHED DEV pass. Sandbox-restore note: the working tree was recovered from an R149-era snapshot — orphaned untracked bytes archived to untracked_backup_r208/r149_snapshot_untracked.tar.gz (outside the repo), local reset to e4a3edb98, vault restored from the brief, simglucose 0.2.11 reinstalled — all typed in the round status."
+   "note": "Owner R208. ACCEPTED the auditor verdict: the R207 20/24 is best-of-8 vs best-of-1 (candidate-budget advantage, AM53) — REJECTED; matched-budget negatives 5/24 and 14/24 stand; no gate-4 claim. D1: re-run the DEV gate COMPUTE-MATCHED — BOTH arms return a best-of-8 policy set from ONE call each, simulator-selected (8 sim evals per arm per episode, same seat, same calls); the hardcoded deterministic grid fallback is REMOVED (owner clause c: the LLM generates the candidates, not the harness; shortfalls typed, never padded); accept >=17/24 diverse wins, completion >=0.90, 0 NaN, median <=120s / <=12 calls. D2 (if D1 shows no edge): extend the candidate space to the prereg's CGM-feedback dynamic controller (proportional/integral gains, prediction horizon, bolus timing), compute-matched best-of-8 both arms. D3: holdout stays SEALED (7b946b80, auditor custody); no release without a COMPUTE-MATCHED DEV pass. Sandbox-restore note: the working tree was recovered from an R149-era snapshot — orphaned untracked bytes archived to untracked_backup_r208/r149_snapshot_untracked.tar.gz (outside the repo), local reset to e4a3edb98, vault restored from the brief, simglucose 0.2.11 reinstalled — all typed in the round status.",
+   "closed_at": "2026-11-29T15:47:49Z",
+   "result": "EXECUTED BY THE PARALLEL LANE builder-queue-r208s1 (a2745df83) under this OPEN claim; builder-r208s1 stood down to VERIFIER on the non-FF push (Art. 29(e): never rebase a duplicate). The duplicate run was stopped with ZERO canonical items (probe evidence: eval/r208s1_probe/). Measurement: compute-matched D1 gate 24/24, 13/1/10 W/T/L = NO EDGE (13 < 17); 0 NaN; median 58.2s; both arms 8 candidates / 1 call / 8 sims. VERIFIED from committed bytes (eval/r208s1_verification.json): tally match, budget matched on every OK row, scalars reproduce to 1e-9. AM53 empirically confirmed: the plain best-of-8 hits the >=0.999 ceiling on 10/24 episodes."
+  },
+  {
+   "claim_id": "c-0328",
+   "work_id": "r208s1-matched-dev-gate",
+   "role": "VERIFIER",
+   "kind": "measurement",
+   "status": "DONE",
+   "session_id": "builder-r208s1",
+   "claimed_at": "2026-11-29T15:47:49Z",
+   "registered_at": "2026-11-29T15:47:49Z",
+   "lease_expiry": "2026-12-02T23:59:00Z",
+   "base_sha": "a2745df83",
+   "verifies": "c-0327",
+   "artifact_paths": [
+    "eval/r208s1_verification.json"
+   ],
+   "note": "VERIFIER recompute from committed bytes (Art. 29(c): recomputes, never re-runs): tally 13/1/10 W/T/L matches the SUMMARY's 13 wins; compute-matched 8v8 budget on every OK row; scalar spot-checks on 3 items x both arms match to 1e-9; the no-edge mechanism is the AM53 ceiling effect. Verifier's disjoint engine additions (sign-fixed control law + ph_min + parse_policy_set, battery 8/8) merged on top so the D2 controller run is valid on either instrument; the ph_min lever gap vs the owner's D2 naming is typed in the verification record."
   }
  ],
  "corrections": [
@@ -8951,6 +8970,14 @@
    "found_by": "builder-r208s1 (c-0327 claim battery, 2026-11-29; enumerated over the e4a3edb98 merge's second-parent lineage)",
    "cause": "F36-class trailer defect: Session:/Work-Id: not both parseable (blank-line split or Session omitted); git parses trailers only as one contiguous final block",
    "remediation": "disclosed, no history rewrite (pushed); builder-r208s1 commits carry contiguous Session:/Work-Id: blocks"
+  },
+  {
+   "sha": "a2745df831f5",
+   "session": "builder-queue-r208s1",
+   "work_id": "r208-matched",
+   "found_by": "builder-r208s1 (c-0328 verifier battery, 2026-11-29)",
+   "cause": "F36-class trailer split: blank line between 'Session: builder-queue-r208s1' and 'Work-Id: r208-matched' — git parses trailers only as one contiguous final block",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r208s1 commits carry contiguous trailers"
   }
  ],
  "claim_live_lease_violations": [

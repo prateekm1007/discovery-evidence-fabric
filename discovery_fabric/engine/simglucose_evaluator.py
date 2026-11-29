@@ -36,6 +36,7 @@ better; NaN/Inf states are typed REFUSED, never a score.
 """
 from __future__ import annotations
 
+import json
 import math
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
@@ -54,6 +55,7 @@ CLAMPS = {
     "kp": (0.0, 0.05),        # U/h per mg/dL error
     "ki": (0.0, 0.001),       # U/h per (mg/dL * min)
     "kd": (0.0, 0.5),         # U/h per (mg/dL/min)
+    "ph_min": (0.0, 45.0),    # CGM prediction horizon, minutes
     "target_cgm": (100.0, 140.0),
 }
 REQUIRED = ("basal_u_h", "bolus_u_per_10g")
@@ -107,9 +109,38 @@ def parse_policy(raw: Dict[str, Any]) -> Dict[str, float]:
     out["kp"] = _clamp("kp", float(raw.get("kp", 0.0)))
     out["ki"] = _clamp("ki", float(raw.get("ki", 0.0)))
     out["kd"] = _clamp("kd", float(raw.get("kd", 0.0)))
+    out["ph_min"] = _clamp("ph_min", float(raw.get("ph_min", 0.0)))
     out["target_cgm"] = _clamp(
         "target_cgm", float(raw.get("target_cgm", 120.0)))
     return out
+
+
+def parse_policy_set(raw_draw: Any, limit: int = 8) \
+        -> List[Dict[str, float]]:
+    """Parse a candidate SET from one generation (the matched-budget
+    arms of the R208 gate): accepts {"policies": [...]} or a bare
+    list; every entry is validated by parse_policy (per-candidate
+    typed skip); NO fallback — the LLM generates every candidate
+    (owner clause c); a shortfall is the caller's to type, never
+    padded by the harness."""
+    if isinstance(raw_draw, str):
+        try:
+            raw_draw = json.loads(raw_draw)
+        except json.JSONDecodeError as e:
+            raise PolicyRefused(f"REFUSED_SET_NOT_JSON: {e}")
+    seq = raw_draw.get("policies") if isinstance(raw_draw, dict) \
+        else raw_draw
+    if not isinstance(seq, list):
+        raise PolicyRefused("REFUSED_SET_NOT_A_LIST")
+    out: List[Dict[str, float]] = []
+    for p in seq[:limit]:
+        if not isinstance(p, dict):
+            continue                # per-candidate typed skip
+        try:
+            out.append(parse_policy(p))
+        except PolicyRefused:
+            continue
+    return out[:limit]
 
 
 def _make_env(patient: str, meals: List[List[float]], seed: int):
@@ -125,6 +156,35 @@ def _make_env(patient: str, meals: List[List[float]], seed: int):
         start_time=START,
         scenario=[(float(h), float(g)) for h, g in meals])
     return T1DSimEnv(p, sensor, pump, scenario)
+
+
+def feedback_basal(pol: Dict[str, float], cgm: float,
+                    prev_cgm: Optional[float],
+                    i_err_min: float) -> Tuple[float, float]:
+    """The CGM-feedback control law (pure function — battery-tested).
+
+    R208 SIGN FIX (disclosed defect, Art. 5): the R206 block computed
+    err = target - cgm and applied kp*err to basal — ANTI-CONTROL
+    (basal ROSE on hypo, FELL on hyper). The corrected law: e = cgm -
+    target (RAISE basal on hyper, CUT on hypo); the P term acts on
+    the ph_min-PREDICTED glucose; the I term accumulates the raw
+    error with anti-windup; the D term adds insulin when glucose
+    RISES. The R206 D2 records stand as measured bytes, but their
+    feedback-lever results are invalid controller evidence.
+
+    Returns (basal_u_h, updated_i_err_min)."""
+    target = pol["target_cgm"]
+    e = cgm - target
+    i_err_min += e * STEP_MIN
+    i_term = min(max(pol["ki"] * i_err_min, -0.5), 0.5)  # anti-windup
+    slope = 0.0 if prev_cgm is None else (cgm - prev_cgm) / STEP_MIN
+    predicted = cgm + slope * pol["ph_min"]
+    e_p = predicted - target
+    basal = pol["basal_u_h"] + pol["kp"] * e_p + i_term \
+        + pol["kd"] * slope
+    basal = min(max(basal, CLAMPS["basal_u_h"][0]),
+                CLAMPS["basal_u_h"][1])
+    return basal, i_err_min
 
 
 def run_episode(policy: Dict[str, float], episode: Dict[str, Any]) \
@@ -160,15 +220,8 @@ def run_episode(policy: Dict[str, float], episode: Dict[str, Any]) \
         cgm = float(obs.CGM)
         # --- basal with optional PID feedback ---
         basal = pol["basal_u_h"]
-        if pol["kp"] or pol["ki"] or pol["kd"]:
-            err = pol["target_cgm"] - cgm
-            i_err += err * STEP_MIN
-            # anti-windup: bound the integral term's contribution
-            i_term = min(max(pol["ki"] * i_err, -0.5), 0.5)
-            d = 0.0 if prev_cgm is None else (cgm - prev_cgm) / STEP_MIN
-            basal += pol["kp"] * err + i_term - pol["kd"] * d
-            basal = min(max(basal, CLAMPS["basal_u_h"][0]),
-                        CLAMPS["basal_u_h"][1])
+        if pol["kp"] or pol["ki"] or pol["kd"] or pol["ph_min"]:
+            basal, i_err = feedback_basal(pol, cgm, prev_cgm, i_err)
         # --- meal bolus (optionally led; fire-time snapped to the
         # 3-min grid so every bolus actually delivers) ---
         bolus = 0.0
