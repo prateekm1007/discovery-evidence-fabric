@@ -1,0 +1,82 @@
+{
+ "record": "R201S1_SEAT_PROBE/1.0.1",
+ "probed_at": "2026-11-29T08:21:51Z",
+ "correction": "v1 of this record used the owner-brief model ids verbatim (deepseek-v4.1-flash-1017 / gpt-6-luna / hy4-flash:free) and read 404/500/401; the providers require router-prefixed ids (deepseek/... and openai/...) — the route_adapter registry already carries the correct ids. This version records both the bare-id and the corrected-id probe results.",
+ "probes": {
+  "agnes[Y]": {
+   "status": 200,
+   "ok": true,
+   "note": "generator default; both vault keys live"
+  },
+  "agnes[2]": {
+   "status": 200,
+   "ok": true
+  },
+  "deepseek-tr": {
+   "bare_id": {
+    "model": "deepseek-v4.1-flash-1017",
+    "status": 404,
+    "code": "model_not_found"
+   },
+   "corrected_id": {
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "status": 403,
+    "code": "insufficient_user_quota"
+   },
+   "free_variant": {
+    "model": "deepseek/deepseek-v4.1-flash-1017-free",
+    "status": 200,
+    "ok": true,
+    "note": "the LIVE machine-judge seat (same model, free tier); this is the seat the JUDGES registry already uses"
+   },
+   "ok": true
+  },
+  "hy4-centai": {
+   "corrected_id_tried": [
+    {
+     "model": "hy4-flash:free",
+     "status": 401,
+     "code": "invalid_api_key"
+    },
+    {
+     "model": "tencent/hy4-flash",
+     "status": 401,
+     "code": "invalid_api_key"
+    }
+   ],
+   "status": 401,
+   "ok": false,
+   "note": "cent-ai rejects the owner-delivered cai_ key (digest a5beece70d05 matches the brief exactly — the key is correct as delivered; the provider side rejects it)"
+  },
+  "gpt6luna-ctai": {
+   "bare_id": {
+    "model": "gpt-6-luna",
+    "status": 500,
+    "code": "model_not_in_allowlist"
+   },
+   "corrected_id": {
+    "model": "openai/gpt-6-luna",
+    "status": 200,
+    "ok_at_probe_time": true,
+    "note": "auth + allowlist PASS at tiny scale"
+   },
+   "at_draw_scale": {
+    "status": 402,
+    "detail": "Insufficient balance: need 1000, have 0.0000000000",
+    "note": "the balance restore was sub-cent residue: one ~18-token probe passed, every strat-prompt draw 402s. 47/48 calls in the r201s1 D3 run typed payment_required; ONE full baseline draw (item-01 baseline-1) landed before the residue drained."
+   },
+   "ok": false
+  }
+ },
+ "live_seats": [
+  "agnes[Y]",
+  "agnes[2]",
+  "deepseek-tr (free variant)"
+ ],
+ "consequence": {
+  "D1_rediscovery": "machine legs available (deepseek free variant); the r200s1 re-score STANDS (evidence 0.156 vs baseline 0.100, separation strict, gate 7 open at <0.30; kill condition 'no separation' NOT met — arm alive)",
+  "D2_hy4_probe": "INFRA_BLOCKED: hy4@cent-ai 401 invalid_api_key on the exact owner-delivered key (both bare and prefixed ids); the D2 kill criterion fires — hy4 stays dead, and the deepseek-generator compute-matched slice CANNOT run (its machine-judge seat WAS hy4; the only other machine seat is deepseek itself, same family as the deepseek generator — Art. 26 forbids it). The deepseek-generator question stays OPEN pending a live non-deepseek machine seat or the hy4 key repair (owner action).",
+  "D3_gpt_gen": "INFRA_BLOCKED (Art. 15): ctai balance restore was sub-cent residue — 200/PONG at 18 tokens, then 402 need-1000-have-0.0000000000 at draw scale on 47/48 calls; ONE full gpt-6-luna baseline draw (r176i-01 baseline-1, tin site-poison mechanism) committed in full. No frontier conclusion; the gpt-6-luna question stays OPEN (needs a REAL ctai balance restore — owner action, the 'need 1000' floor).",
+  "D4_tails": "COMPLETE (r200s1 bytes): latency 24/24 median 65.8s / p95 99.1s / max 6 calls (all gates pass); ablation 24/24 -> 3W/19T/2L, paired delta +1, sign p=0.5, CI [-0.140,+0.224] includes 0 -> PRUNE confirmed"
+ }
+}
