@@ -39,7 +39,7 @@
 
 ## Follow-ups this round (R204s1, this session)
 
-- **The 24/24 TIE pattern analysis** the owner requested is delivered at `eval/r203s1_tie_pattern_analysis.md` (evidence: `eval/r203s1_tie_evidence.json`) — measured conclusion: the strategy arms differ from baselines on length/structure (median 2.62×, +4.5 numbers) which the judge is explicitly told to ignore, while converging on the same mechanisms (Jaccard 0.402 paired vs 0.310 control); champion selection is length-based; the conservative both-orders rule converts weak signal into ties. Four falsifiable recipe changes proposed, each with a kill condition.
+- **The 24/24 TIE pattern analysis** the owner requested is delivered at `eval/r203s1_tie_pattern_analysis.md` (evidence: `eval/r203s1_tie_evidence.json`) — measured conclusion: the strategy arms differ from baselines on length/structure (median 2.62×, +4.5 numbers) which the judge is explicitly told to ignore, while converging on the same mechanisms (Jaccard 0.429 paired vs 0.286 control, committed lexicon — corrected per the r204s2 c-0323 finding; the original 0.402/0.310 quote came from an uncommitted probe, direction invariant under both lexicons); champion selection is length-based; the conservative both-orders rule converts weak signal into ties. Four falsifiable recipe changes proposed, each with a kill condition.
 - **Refs reconciliation (D1):** main and queue/dev12_r7 both at `07e84f6b08` (the R202-close inventory-repair push; the divergence the auditor observed at `7cccf558a`/`91e649730` was mid-R202 and was closed before this brief).
 - **Medical-device simulator pre-registration (D4):** `eval/r204_medical_device_preregistration.json` — PENDING_AUDITOR, no generation runs.
 

@@ -25,6 +25,34 @@ NUM = re.compile(r"\d+\.?\d*")
 SECTIONS = ("mechanism", "physics", "design", "falsification",
             "constraint", "test", "parameter")
 
+# Mechanism-convergence lexicon (38 terms). Born in the r204s1 inline
+# probe, NOT committed at first — the r204s2 verifier's Art. 1 finding
+# (c-0323): the quoted Jaccard values were not byte-verifiable. Now
+# committed here and in scripts/r204s2_verify.py (which carries a
+# NEUTRAL lexicon of its own); the canonical values quoted in the
+# analysis doc are THIS script's, and the doc carries the correction
+# note with both lexicons' numbers.
+MECH_LEXICON = (
+    "mediator", "shuttle", "diffusion", "phonon", "scatter", "porosity",
+    "graft", "vascular", "channel", "network", "percolation", "substrate",
+    "anion", "intercalat", "catalyst", "electrode", "thermal", "interface",
+    "gradient", "dopant", "defect", "mesopor", "hierarch", "band",
+    "carrier", "couple", "redox", "deposit", "evolution", "kinetic",
+    "stoichiom", "convect", "radiat", "conduct", "insulat", "absorpt",
+    "emissiv",
+)
+
+
+def mech_jaccard(a: str, b: str):
+    """Jaccard overlap of lexicon terms present in two texts."""
+    def terms(t):
+        tl = t.lower()
+        return {m for m in MECH_LEXICON if m in tl}
+    A, B = terms(a), terms(b)
+    if not A and not B:
+        return None
+    return len(A & B) / len(A | B)
+
 
 def text_stats(t: str) -> dict:
     if not t or not isinstance(t, str):
@@ -60,6 +88,16 @@ def main() -> int:
         sset, bset = set(s_stats["numbers_list"]), set(b_stats["numbers_list"])
         shared = sset & bset if sset and bset else set()
 
+        # mechanism-convergence (committed lexicon; see MECH_LEXICON note)
+        others = [k for k in d.get("baseline_draws", {})
+                  if str(k) != str(d.get("baseline_pick"))]
+        j_paired = mech_jaccard(strat, base)
+        j_ctrl = None
+        if others:
+            mid = others[len(others) // 2]
+            j_ctrl = mech_jaccard(strat, str(
+                d["baseline_draws"].get(mid, "")))
+
         row = {
             "item": pid,
             "verdict": d.get("machine_verdict"),
@@ -79,6 +117,10 @@ def main() -> int:
             "base_sections": b_stats["sections"],
             "physics_role": (d.get("physics_role_record", {})
                              .get("physics_role")),
+            "mech_jaccard_paired": round(j_paired, 3)
+            if j_paired is not None else None,
+            "mech_jaccard_control": round(j_ctrl, 3)
+            if j_ctrl is not None else None,
         }
         rows.append(row)
 
@@ -87,6 +129,10 @@ def main() -> int:
     num_delta = [r["strat_numbers"] - r["base_numbers"] for r in rows]
     shared_frac = [r["shared_numbers"] / r["strat_numbers"]
                    for r in rows if r["strat_numbers"]]
+    jp = [r["mech_jaccard_paired"] for r in rows
+          if r["mech_jaccard_paired"] is not None]
+    jc = [r["mech_jaccard_control"] for r in rows
+          if r["mech_jaccard_control"] is not None]
 
     summary = {
         "n": len(rows),
@@ -102,6 +148,16 @@ def main() -> int:
         "shared_number_fraction_median": round(
             statistics.median(shared_frac), 2) if shared_frac else None,
         "items_with_fewer_strat_numbers": sum(1 for x in num_delta if x < 0),
+        "mech_jaccard_paired_median": round(statistics.median(jp), 3)
+        if jp else None,
+        "mech_jaccard_control_median": round(statistics.median(jc), 3)
+        if jc else None,
+        "mech_jaccard_note": (
+            "committed 38-term lexicon (MECH_LEXICON in this script); "
+            "the r204s2 verifier's NEUTRAL lexicon "
+            "(scripts/r204s2_verify.py) gives 0.333/0.286 — the "
+            "convergence DIRECTION (paired > control, both mid-range) "
+            "reproduces under both lexicons"),
         "schema_note": "fields auto-detected from the committed item JSONs; "
                        "empty arm fields are recorded as 0-char and flagged "
                        "below, never guessed",

@@ -23,7 +23,7 @@
   "gates_met": "0/5",
   "score_2_ceiling_status": "MEASURED on two complete generator families: agnes 0/24 validated (R195, judge control AUC 0.938) + gpt-6-luna 0/24 machine leg (R203s1); deepseek-generator family seat-blocked (hy4 401 INFRA_BLOCKED machine-judge seat; deepseek free variant same-family, Art. 26); documented in eval/r201_final_archive_decision.json; ladder NOT retired — no <owner_decision> block",
   "artifacts": [
-   "eval/r203s1_dev_gate/ (24 item JSONs + SUMMARY.json)",
+   "eval/r203s1_dev_gate/",
    "eval/r201_final_archive_decision.json",
    "eval/r203s1_round_status.json",
    "scripts/r203s1_dev_gate.py"
@@ -32,7 +32,7 @@
   "followups_r204s1": {
    "refs_reconciled": "main = queue/dev12_r7 = claims/next = 07e84f6b08+ (verified by ls-remote each round close; the D1 accept condition)",
    "coder_report_restored": "eval/r203s1_coder_report.md (the R203 session's report never reached the owner brief; restored strictly from committed bytes)",
-   "tie_pattern_analysis": "eval/r203s1_tie_pattern_analysis.md + eval/r203s1_tie_evidence.json — measured causes: strategy arms differ on length/structure (median 2.62x, +4.5 numbers) which the judge prompt explicitly discounts, while converging on the same mechanisms as baselines (Jaccard 0.402 paired vs 0.310 random-control); champion selection is length-based (max-passing); the both-orders rule converts weak signal into ties. Four falsifiable recipe changes proposed, each with a kill condition",
+   "tie_pattern_analysis": "eval/r203s1_tie_pattern_analysis.md + eval/r203s1_tie_evidence.json — measured causes: strategy arms differ on length/structure (median 2.62x, +4.5 numbers) which the judge prompt explicitly discounts, while converging on the same mechanisms as baselines (Jaccard 0.429 paired vs 0.286 control, committed lexicon — corrected per the r204s2 c-0323 Art. 1 finding; the original 0.402/0.310 came from an uncommitted probe); champion selection is length-based (max-passing); the both-orders rule converts weak signal into ties. Four falsifiable recipe changes proposed, each with a kill condition",
    "medical_device_preregistration": "eval/r204_medical_device_preregistration.json — PENDING_AUDITOR: closed-loop insulin dosing on simglucose 0.2.11 (UVA/Padova T1D model, BSD-3-Clause, CPU-only, deterministic), 24h 3-meal episode, objective = TIR - weighted hypo/hyper penalties, measured 1.74s/episode (<5s), known-good +0.779 vs no-bolus -0.068 vs over-bolus -0.300, interior optimum with failure modes on both sides, cross-patient generalization axis; NO generation runs before approval"
   },
   "next_steps_for_owner": [
@@ -44,6 +44,8 @@
    "sealed_holdout": "SHA-only custody unchanged (seal 81a7b768…); gate 4 failed so the holdout stays unreleased",
    "secrets": "no key bytes in any record; digests only; .env.keys gitignored",
    "no_new": "no new guard/claim kinds, articles or round folders"
-  }
- }
+  },
+  "artifacts_annotation": "(SUMMARY.json + 24 item JSONs inside the directory)"
+ },
+ "correction_note": "r204s1 post-verification fixes (Art. 4): the Jaccard values corrected to the committed-script numbers (0.429/0.286) per the r204s2 c-0323 finding; the artifacts[] path-string annotation defect fixed (paths now bare; annotation moved to artifacts_annotation)."
 }
