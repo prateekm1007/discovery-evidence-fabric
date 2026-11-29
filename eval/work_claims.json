@@ -556,6 +556,15 @@
    "registered_by": "builder-r159s2",
    "status": "remediated",
    "note": "the r160s1 c-0267 claim (the P5 v2 run claim) carries no kind field (typed wrong_kind='MISSING' — the registry's own historical entry shape); the work is a sealed-measurement claim — correct kind 'measurement'; registered forward-only per F42/Art. 4 (history rewrites are not a remedy); the CI surface failure this registration heals was on a5e4319bd"
+  },
+  {
+   "claim_id": "c-0323",
+   "wrong_kind": "verification",
+   "correct_kind": "task",
+   "registered_at": "2026-11-29T11:13:05Z",
+   "registered_by": "builder-r204s2",
+   "status": "remediated",
+   "note": "F42 forward-only disclosure: the verifier claim's descriptive kind 'verification' is not in the KINDS enum (measurement/one_shot/task); the item is the 'task' class (a verification record, not a quota-consuming measurement). The typed value is preserved in the historical snapshots and in this entry — never rewritten (Art. 4)."
   }
  ],
  "claim_lease_violations": [
@@ -7356,6 +7365,45 @@
     "eval/r204_medical_device_validation.json"
    ],
    "note": "VERIFIER record (Art. 29(c), recompute from committed bytes, never a re-run): scripts/r204s1_tie_evidence.py re-run reproduces the committed evidence JSON exactly (24 TIE verdicts, char-ratio median 2.62, numeric delta median 4.5); scripts/r204s1_medical_device_validation.py re-run reproduces the controls (good +0.7792, no-bolus -0.0677, over-bolus -0.3003, deterministic repeat) — the sim is deterministic so the recompute is byte-equal by construction, and was run once to confirm; the preregistration numbers match the validation bytes; no engine files touched (inventory check clean)."
+  },
+  {
+   "claim_id": "c-0323",
+   "work_id": "r204s1-audit-response",
+   "role": "VERIFIER",
+   "kind": "task",
+   "status": "DONE",
+   "session_id": "builder-r204s2",
+   "claimed_at": "2026-11-29T11:12:29Z",
+   "registered_at": "2026-11-29T11:12:29Z",
+   "lease_expiry": "2026-11-30T23:59:00Z",
+   "base_sha": "fc4b6090e",
+   "artifact_paths": [
+    "eval/r204s2_verification_record.json",
+    "scripts/r204s2_verify.py"
+   ],
+   "note": "INDEPENDENT VERIFICATION of the R204S1 audit response (c-0321 EXECUTOR and c-0322 VERIFIER were both builder-r204s1 — the self-verification gap this claim closes): D1 refs (recompute from ls-remote), D2 coder report vs committed bytes, D3 tie-evidence numbers recomputed from the 24 item JSONs, D4 the simglucose control scalars re-executed (deterministic recompute, NOT a generation run — no candidates, controls only), D5 ledger SHAs vs git. Art. 29(c): VERIFIER never re-runs generation; every number recomputed from committed bytes at fc4b6090e.",
+   "closed_at": "2026-11-29T11:32:29Z",
+   "result": "VERIFIED — D1 refs (main is ancestor of queue; both were equal at fc4b6090e before this session's claim commits), D2 coder report matches bytes (24/24 TIE recomputed from item files; physics roles match), D3 char-ratio 2.615 + numeric delta verify exactly; TYPED FINDING: the Jaccard 0.402/0.310 values have no committed lexicon or computing script — independent recompute gives 0.333/0.286 (direction reproduces), D4 simglucose controls re-executed deterministically and match to 4 decimals (good +0.7792, no-bolus -0.0677, over-bolus -0.3003), D5 ledger SHAs verify (tip exists, ancestor of HEAD, artifacts exist once the embedded-annotation path defect is stripped — typed)."
+  },
+  {
+   "claim_id": "c-0324",
+   "work_id": "r205s1-stent-simulator-and-holdout-lane",
+   "role": "EXECUTOR",
+   "kind": "task",
+   "status": "OPEN",
+   "session_id": "builder-r205s1",
+   "claimed_at": "2026-11-29T11:42:02Z",
+   "registered_at": "2026-11-29T11:42:02Z",
+   "lease_expiry": "2026-11-30T23:59:00Z",
+   "base_sha": "d5672107d",
+   "artifact_paths": [
+    "scripts/r205s1_stent_sim.py",
+    "scripts/r205s1_holdout_loader.py",
+    "tests/test_r205s1_stent_sim.py",
+    "eval/r205s1_stent_sim_validation.json",
+    "eval/r205s1_round_status.json"
+   ],
+   "note": "Owner R205 five directions. TYPED PRE-WORK FINDINGS (verified from remote bytes at d5672107d, Art. 7): (1) BOTH referenced dataset files are ABSENT from every remote branch (incl. runtime-state), the full git object history, and the filesystem — eval/r204_medical_device_dev_set.json and eval/r204_medical_device_holdout_set.json have NEVER existed; the brief's SHAs (ad19cdaa99d6.../d987c9f06a...) reference files that are not in the repo. The auditor's own opening line ('Let me finish authoring both datasets') records the authoring as begun-not-landed. (2) The domain redirected from the verified insulin/simglucose pre-registration to drug-eluting coronary stents WITHOUT amending the pre-registration record — executed as specified, typed as an owner-side redirect. LAWFUL WORK THIS ROUND: D1 build the stent release/tissue simulator (burst + diffusion release kinetics, tissue concentration vs time/depth, therapeutic-window scoring, <5s CPU; controls-validated on physics-informed mechanics fixtures — Art. 22 fixtures prove mechanics only, no DEV-set acceptance claim). D3 build the holdout loader with SHA-256 validation and fail-closed typed states, fixture-tested mechanics-only. D2 (DEV run), D4 (holdout gate), D5 (rediscovery) are TYPED BLOCKED: no DEV set exists to generate against, the holdout is auditor-custodied (Art. 28 addendum — the builder must not author it), and one-shot discipline forbids consuming the holdout before the gate is lawful. The D3 kill condition (missing file) FIRES on current bytes; the loader is still built so the lane is ready the moment the datasets land."
   }
  ],
  "corrections": [
@@ -8096,6 +8144,16 @@
    "registered_at": "2026-11-29T11:20:00Z",
    "role": "BUILDER",
    "note": "R204 audit-response round (owner D1-D5): refs reconciliation verified, the R203s1 coder report restored from committed bytes, the 24/24 TIE pattern analysis, the medical-device simulator pre-registration (PENDING_AUDITOR), the AUDIT_LEDGER status entry."
+  },
+  "builder-r204s2": {
+   "registered_at": "2026-11-29T11:12:29Z",
+   "role": "BUILDER/VERIFIER",
+   "note": "independent verifier session for the R204S1 audit-response lane; sandbox-recycled successor checkout (local was stale at b1647c096; ff'd to fc4b6090e)"
+  },
+  "builder-r205s1": {
+   "registered_at": "2026-11-29T11:42:02Z",
+   "role": "BUILDER",
+   "note": "medical-device simulator + holdout-lane build; successor checkout of the R204s2 verifier session (sandbox recycle; local was at d5672107d = remote queue tip, verified)"
   }
  },
  "trailer_violations": [
