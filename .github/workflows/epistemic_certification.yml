@@ -369,6 +369,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Fetch all branches (audit-ref consumers)
+        # R201S1 completion of the 1cff432d6 fix: the Art. 22 real-bytes
+        # step in THIS job runs scripts/r23_verify_holdout.py, which reads
+        # committed bytes from origin/audit/r11-auditor-verdict-20261114;
+        # actions/checkout@v4 fetches only the checked-out branch (and the
+        # fast-check checkout is depth-1 by default), so the ref never
+        # resolves and every main push fails this step (run 46223487110,
+        # exit 128). 1cff432d6 added the fetch step to the certify job
+        # only — the commit message said "mirrored into the Fast check
+        # job" but the diff never touched this job. Same fetch line as
+        # certify + r11_queue_surface.yml (line 246): the established
+        # precedent, not a new mechanism.
+        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune --quiet
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
