@@ -7504,6 +7504,50 @@
     "eval/r210s1_status.json"
    ],
    "note": "Owner R210 D1: run the ONE untested lever — the ph_min PREDICTION HORIZON the owner's R208 D2 naming specified but the canonical controller instrument omitted. Full controller space WITH ph_min (basal, bolus, kp, ki, ph_min, bolus lead; kd/target optional per the evaluator schema), BOTH arms best-of-8 from ONE call each (same seat, same schema, same facts), 8 simulator evals per arm per episode, NO harness grid (owner clause c: shortfalls typed, never padded). ACCEPT: >=17/24 diverse wins, 0 NaN, median <=120s / <=12 calls; main=queue. KILL (the expected outcome given closed-loop=12/24): if no edge, the ceiling is comprehensively confirmed across every lever — STOP prompt/space tuning, escalate to the owner, no further tuning round. D2: holdout stays SEALED (7b946b80); nothing requested. Engine basis: the sign-fixed evaluator (feedback_basal + ph_min, battery tests/test_r208s1_controller_art19.py 8/8) at the base tip; the alternative instrument preserved at eval/r208s1_probe/ is the template. Sandbox-restore recovery typed in the round status (R149-era snapshot again; orphans archived, vault restored from the brief, deps reinstalled)."
+  },
+  {
+   "claim_id": "c-0330",
+   "work_id": "r211-combination",
+   "role": "VERIFIER",
+   "kind": "task",
+   "status": "DONE",
+   "session_id": "builder-r210s1",
+   "claimed_at": "2026-11-29T18:28:44Z",
+   "registered_at": "2026-11-29T18:28:44Z",
+   "lease_expiry": "2026-12-03T23:59:00Z",
+   "base_sha": "5eba870be",
+   "artifact_paths": [
+    "scripts/r211s1_d1_verification.py",
+    "scripts/r211s1_verify_corpus_builder.py",
+    "eval/r211s1_verification.json",
+    "eval/r211s1_d1_verification/independent_corpus.json",
+    "eval/r210s1_ph_gate/"
+   ],
+   "note": "Art. 29(c) VERIFIER record for the lane's r211-combination D1 (executed at commits 39c239aa3/9f58bb454/5eba870be, tip 5eba870be). COORDINATION NOTE (typed): this session first built its own 36-patent EXECUTOR corpus for the auditor's R211 D1, but the lane's corpus pushed FIRST and is canonical (Art. 29(e)); this session's EXECUTOR registration never landed (pre-commit refused the first corpus commit over banner-prefixed search bytes; no duplicate push was attempted). VERIFICATION (recompute from committed bytes + LIVE re-fetch of all 24 numbers; no LLM re-run, no simulator re-run): 0/24 title mismatches (no fabrication — every number resolved to a real patent matching its committed title; this session's v1 finding that LLM patent-number memory fetches to DIFFERENT inventions is why number authenticity is the primary check); 2 JP-language pages UNVERIFIED-ENGLISH (typed, not fabrication); mechanism grounding 20/24 at >=30% term coverage (4 poorly-grounded listed); independent 36-patent corpus committed as cross-check material (zero number overlap — complementary retrieval methods); D2 harness readiness confirmed (engine imports, all usable ids render). TYPED FINDINGS: 11/24 entries are insulin-DEVICE hardware patents (Medtronic MiniMed reservoirs/seals, Roche/Sanofi micropumps) whose live title+abstract carry no literal insulin-domain terms — device-domain but weak dosing-control relevance for a simglucose-scored D2; the harness's bar_met omits the <=120s median and <=12-call bars; mechanism_ids are prompt-side context only (scored physics is basal+bolus). D1 formally meets 20-50/structured/committed; domain-breadth finding left to the auditor.",
+   "verified_work_ids": [
+    "r211-combination"
+   ]
+  },
+  {
+   "claim_id": "c-0331",
+   "work_id": "r211-combination",
+   "role": "EXECUTOR",
+   "kind": "measurement",
+   "status": "DONE",
+   "session_id": "builder-queue-r211s1",
+   "claimed_at": "POST-HOC",
+   "registered_at": "2026-11-29T18:28:44Z",
+   "lease_expiry": "2026-12-03T23:59:00Z",
+   "base_sha": "009d9d365",
+   "artifact_paths": [
+    "eval/r211s1_patent_corpus/corpus.json",
+    "eval/r211s1_patent_corpus/mechanisms.json",
+    "scripts/r211s1_patent_corpus.py",
+    "scripts/r211s1_mechanism_extract.py",
+    "scripts/r211s1_combination_dev.py",
+    "discovery_fabric/engine/patent_combinator.py"
+   ],
+   "note": "POST-HOC registration by the verifier session (builder-r210s1): the executor session pushed its r211-combination work (24-patent corpus via the patents.google.com XHR query, 23 usable mechanisms extracted on the agnes seat, combinator engine + DEV harness) WITHOUT a claim-before-work registration — claim-less execution, typed coordination finding (Art. 29(b); the same pattern as the lane's r209-closedloop and r210-baselines work). Registered here because the Art. 29 battery requires every VERIFIER record to attribute to an EXECUTOR claim on the same work_id. No history rewrite; attribution to builder-queue-r211s1 by commit trailers."
   }
  ],
  "corrections": [
@@ -8269,6 +8313,11 @@
    "registered_at": "2026-11-29T17:07:49Z",
    "role": "BUILDER",
    "note": "the ph_min prediction-horizon gate round (owner R210 verdict: every generation mechanism measured no-edge — 2-param 13/24, controller 15/24, closed-loop 12/24, prose 0/24; ph_min is the single untested lever); successor session of builder-r208s1"
+  },
+  "builder-queue-r211s1": {
+   "registered_at": "2026-11-29T18:28:44Z",
+   "role": "BUILDER",
+   "note": "post-hoc identity registration by builder-r210s1 (verifier session, claim c-0330): the parallel lane pushed r209-closedloop, r210-baselines and r211-combination work without registering its session or claims — typed coordination finding; attribution by commit trailers (Work-Id:) and commit content"
   }
  },
  "trailer_violations": [
@@ -9032,6 +9081,30 @@
    "work_id": "r208-matched",
    "found_by": "builder-r210s1 (c-0329 claim battery, 2026-11-29)",
    "cause": "F36-class trailer split (blank line between Session: and Work-Id:) or missing trailers — not parseable as one contiguous final block",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r210s1 commits carry contiguous trailers"
+  },
+  {
+   "sha": "39c239aa3",
+   "session": "builder-queue-r209s1/r210s1/r211s1 (the parallel lane; Session trailer empty in all three)",
+   "work_id": "r210-baselines",
+   "found_by": "builder-r210s1 (c-0330 verification battery)",
+   "cause": "F36-class: no Session: trailer parseable (Work-Id present but Session absent/blank-line split)",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r210s1 commits carry contiguous trailers"
+  },
+  {
+   "sha": "9f58bb454",
+   "session": "builder-queue-r209s1/r210s1/r211s1 (the parallel lane; Session trailer empty in all three)",
+   "work_id": "r210-baselines",
+   "found_by": "builder-r210s1 (c-0330 verification battery)",
+   "cause": "F36-class: no Session: trailer parseable (Work-Id present but Session absent/blank-line split)",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r210s1 commits carry contiguous trailers"
+  },
+  {
+   "sha": "5eba870be",
+   "session": "builder-queue-r209s1/r210s1/r211s1 (the parallel lane; Session trailer empty in all three)",
+   "work_id": "r211-combination",
+   "found_by": "builder-r210s1 (c-0330 verification battery)",
+   "cause": "F36-class: no Session: trailer parseable (Work-Id present but Session absent/blank-line split)",
    "remediation": "disclosed, no history rewrite (pushed); builder-r210s1 commits carry contiguous trailers"
   }
  ],
