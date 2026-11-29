@@ -1,0 +1,35 @@
+{
+ "record": "R212S1_POOLFIT_CLOSE/1.0.0",
+ "authority": "owner D2 correction: re-run the matched triple gate on a hyper-capable mechanism pool; owner kill clauses",
+ "full_poolfit_gate": {
+  "record": "eval/r212s1_poolfit_gate/SUMMARY.json",
+  "n": 24, "nan_items": 0, "median_wall_s": 48.2, "misbind_mean": 0.0,
+  "table": {
+   "frontier": {"W": 8, "T": 0, "L": 16},
+   "B_random": {"W": 10, "T": 1, "L": 13},
+   "B_opt": {"W": 12, "T": 0, "L": 12}
+  },
+  "mean_absolute_gain_over_frontier": -0.0532,
+  "median_absolute_gain": -0.0335,
+  "mean_relative_gain": 2.9002,
+  "median_relative_gain": -0.0503,
+  "metric_disclosure": "mean_relative_gain=+2.9002 (290%) is a rule-32 near-zero-denominator artifact; median relative is -5.03% and the mean ABSOLUTE gain is -0.0532. The 290% figure is NOT a capability gain and must not be quoted as one.",
+  "bar_met": false
+ },
+ "effect_of_pool_correction": {
+  "vs_original_pool": "frontier 7W/17L -> 8W/16L; B_random 6W/18L -> 10W/1T/13L; B_opt 4W/20L -> 12W/12L; mean absolute -0.1243 -> -0.0532",
+  "interpretation": "Replacing hypo-safety mechanisms with hyper-capable, patent-grounded ones improved the combination arm on every comparator, but did not make it competitive. The mismatch diagnosis was correct; the capability gap is not explained away by it."
+ },
+ "owner_kill_clauses": {
+  "d1_kill": "Combination is still worse than B_random (10W/13L, one tie) across the full 24 episodes. The LLM's mechanism+lever selection adds NEGATIVE value relative to random selection from the same corrected pool. No capability credit; no score-4 claim.",
+  "d2_kill": "No patent pool — including the corrected hyper-capable pool — addresses the hard-episode failure mode better than the tuned frontier (8W/16L). Per the owner's clause, the device/domain abstraction is wrong for demonstrating combination capability on this simulator; recorded as such rather than re-designed in pursuit of a pass."
+ },
+ "integrity": {
+  "no_metric_tuning": "episodes, simulator objective, 8 candidates and 8 sim evals per arm, and the genuine B_opt are byte-identical to the prior gate; only the mechanism pool changed",
+  "no_gate_chasing": "the corrected pool was pre-registered to use mean ABSOLUTE gain >=0.30 (stricter than the ill-posed relative ratio); no further designs will be run after this kill",
+  "provenance": "all new mechanism classes grounded in already-committed live-fetched patents; hyper-specific re-fetch 503 typed as infrastructure failure; 0 fabricated ids",
+  "holdout": "sealed 7b946b80549be17d… untouched; no plaintext requested or opened",
+  "secrets": "no key values in commits, records or logs"
+ },
+ "final_state": "Score 2 held; 0/5 gates met. De-novo invention ceiling and executable patent-recombination ceiling are both comprehensively recorded as negative."
+}
