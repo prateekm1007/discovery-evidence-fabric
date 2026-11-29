@@ -8919,6 +8919,38 @@
    "typed_at": "2026-11-29T11:55:00Z",
    "by": "builder-r204s1 (same F36 blank-line-split class found while reconciling)",
    "class": "F36 formatting: blank line between Session:/Work-Id: in the commit body breaks git %(trailers) parsing; both trailers present in the raw object (verified); pushed history never rewritten; the auditor adjudicates."
+  },
+  {
+   "sha": "30e1276c8108",
+   "session": "builder-queue-r207s1",
+   "work_id": "r207-simglucose",
+   "found_by": "builder-r208s1 (c-0327 claim battery, 2026-11-29)",
+   "cause": "F36-class trailer split: the commit message carries 'Session: builder-queue-r207s1' then a BLANK LINE then 'Work-Id: r207-simglucose' — git parses trailers only as one contiguous block, so both are invisible to the parser",
+   "remediation": "disclosed, no history rewrite (the commit is pushed and merged at e4a3edb98); all builder-r208s1 commits carry contiguous Session:/Work-Id: trailer blocks"
+  },
+  {
+   "sha": "6fd77144b8f1",
+   "session": "builder-queue-r207s1",
+   "work_id": "r207-simglucose",
+   "found_by": "builder-r208s1 (c-0327 claim battery, 2026-11-29)",
+   "cause": "F36-class trailer split: blank line between 'Session: builder-queue-r207s1' and 'Work-Id: r207-simglucose' — git parses trailers only as one contiguous block",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r208s1 commits carry contiguous trailers"
+  },
+  {
+   "sha": "d6eec30ca506",
+   "session": "builder-queue-r207s1",
+   "work_id": "r207-simglucose",
+   "found_by": "builder-r208s1 (c-0327 claim battery, 2026-11-29)",
+   "cause": "F36-class trailer split: blank line between 'Session: builder-queue-r207s1' and 'Work-Id: r207-simglucose' — git parses only the last contiguous block, so the Session trailer is invisible",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r208s1 commits carry contiguous trailers"
+  },
+  {
+   "sha": "86d01725920f",
+   "session": "builder-queue-r207s1 (the R206/R207 parallel lane; Session trailer unparseable in this commit)",
+   "work_id": "r206/r207-simglucose lineage",
+   "found_by": "builder-r208s1 (c-0327 claim battery, 2026-11-29; enumerated over the e4a3edb98 merge's second-parent lineage)",
+   "cause": "F36-class trailer defect: Session:/Work-Id: not both parseable (blank-line split or Session omitted); git parses trailers only as one contiguous final block",
+   "remediation": "disclosed, no history rewrite (pushed); builder-r208s1 commits carry contiguous Session:/Work-Id: blocks"
   }
  ],
  "claim_live_lease_violations": [
