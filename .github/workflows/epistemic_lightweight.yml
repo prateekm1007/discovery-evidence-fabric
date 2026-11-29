@@ -91,7 +91,11 @@ jobs:
       - name: Constitution present and versioned
         run: |
           test -f EPISTEMIC_CONSTITUTION.md
-          grep -q "Version:" EPISTEMIC_CONSTITUTION.md
+          # v3.x carries the version in the title (v2.12.0 had a
+          # '**Version:**' line; dropped in the 11-15 v3.0.0 refactor).
+          # Accept either convention so the check tests what it means:
+          # a present, version-stamped constitution.
+          grep -qE "Version:|\(v[0-9]+\.[0-9]+\.[0-9]+," EPISTEMIC_CONSTITUTION.md
           echo "constitution present and versioned"
 
       - name: Machine registries parse
