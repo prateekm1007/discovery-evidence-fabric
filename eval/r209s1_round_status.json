@@ -1,0 +1,27 @@
+{
+ "record": "R209S1_ROUND_STATUS/1.0.0",
+ "authority": "auditor R209 D1-D2 (last untested generation lever)",
+ "d1_closed_loop": {
+  "record": "eval/r209s1_closed_loop_refine/SUMMARY.json",
+  "protocol": "generate -> simulate -> typed full-trace diagnosis (where/why hypo/hyper) -> targeted correction -> re-simulate; 3 refine rounds, identical LLM-call and sim-eval budget for both arms (diverse strategy seed vs plain seed)",
+  "n": 24, "n_ok": 24, "wins": 12, "gate_ge_17": false,
+  "nan": 0, "median_wall_s": 41.6,
+  "verdict": "12/24 is a coin flip: closed-loop trace diagnosis does NOT give the strategy-seeded arm an edge over plain refinement. The last untested generation lever is now measured-insufficient."
+ },
+ "ceiling": {
+  "measured_gates": {
+   "r207_simple_policy": "14/24 (unmatched budget)",
+   "r207_diverse_best_of_8_vs_1": "20/24 (REJECTED: candidate-count advantage)",
+   "r208_matched_2param": "13/24 (compute-matched, no edge)",
+   "r208_matched_controller": "15/24 (compute-matched, not significant)",
+   "r209_closed_loop_refine": "12/24 (compute-matched, coin flip)"
+  },
+  "conclusion": "Every available generation lever on the approved open-source simulator domain has been measured; none reaches >=17/24 against a compute-matched baseline. Gate 4 is NOT met and the ceiling is now measured, not assumed."
+ },
+ "d2_holdout": {
+  "status": "NOT_RUN — no compute-matched DEV pass; owner withheld release",
+  "integrity": "holdout 7b946b80 remains SHA-only and unspent; no plaintext requested"
+ },
+ "escalation": "Per the owner's kill clause: do NOT spin another prompt-tuning round. Clearing the ladder now requires a fundamentally stronger generator than the free-tier flash seats, or an owner decision on the goal/corpus.",
+ "integrity": "no key values in records; no new guard/claim kinds, articles or round folders; no holdout plaintext; history preserved"
+}
