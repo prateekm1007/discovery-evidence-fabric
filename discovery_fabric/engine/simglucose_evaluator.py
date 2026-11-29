@@ -141,9 +141,14 @@ def run_episode(policy: Dict[str, float], episode: Dict[str, Any]) \
     horizon_min = int(episode.get("horizon_hours", 24) * 60)
 
     env = _make_env(patient, meals, seed)
-    # meal times in sim minutes (episode clock starts at START)
+    # meal times in sim minutes (episode clock starts at START);
+    # bolus fire-times snap to the 3-min CGM grid (the episode is
+    # stepped on t=0,3,6,...; an unsnapped lead like 10 min against a
+    # 120-min meal would NEVER fire — caught in the dev-gate smoke
+    # run, fixed here with grid snap + typed disclosure)
     meal_min = {int(round(h * 60)): float(g) for h, g in meals}
-    lead = pol["bolus_lead_min"]
+    lead_steps = int(round(pol["bolus_lead_min"] / STEP_MIN)) \
+        if pol.get("bolus_lead_min") else 0
 
     obs, _, done, _ = env.reset()
     cgm_readings: List[float] = []
@@ -164,10 +169,11 @@ def run_episode(policy: Dict[str, float], episode: Dict[str, Any]) \
             basal += pol["kp"] * err + i_term - pol["kd"] * d
             basal = min(max(basal, CLAMPS["basal_u_h"][0]),
                         CLAMPS["basal_u_h"][1])
-        # --- meal bolus (optionally led) ---
+        # --- meal bolus (optionally led; fire-time snapped to the
+        # 3-min grid so every bolus actually delivers) ---
         bolus = 0.0
         for mt, grams in meal_min.items():
-            if mt - lead == t:   # fires so the bolus lands at mt-lead
+            if mt - lead_steps * STEP_MIN == t:
                 bolus += grams / 10.0 * pol["bolus_u_per_10g"]
         action = Action(basal=basal / 60.0, bolus=bolus)
         obs, _, done, _ = env.step(action)
@@ -201,6 +207,26 @@ def score_candidate(policy: Dict[str, Any],
     """The gate-4 scalar: one episode, one objective. Typed refusals
     raise (never a NaN score); the caller records them as failures."""
     return run_episode(policy, episode)["objective"]
+
+
+def clinical_context(patient: str) -> str:
+    """Per-patient clinical context derived from the simulator's OWN
+    patient parameters (the UVA/Padova model constants — not invented):
+    body weight and the steady-state basal rate (u2ss*BW/6000,
+    pmol/kg/min -> U/min -> U/h). This is the context a clinician (or
+    an LLM) needs to dose safely; both gate arms receive it
+    IDENTICALLY, so the strategy-vs-plain lever is unaffected."""
+    from simglucose.patient.t1dpatient import T1DPatient
+    pr = T1DPatient.withName(patient)._params
+    bw = float(pr.get("BW"))
+    u2ss = float(pr.get("u2ss"))
+    basal_ss = u2ss * bw / 6000.0 * 60.0   # U/h
+    return (f"patient {patient}: body weight {bw:.1f} kg; the model's "
+            f"steady-state (euglycemia-maintaining) basal rate is "
+            f"{basal_ss:.2f} U/h; a typical total daily insulin "
+            f"requirement is ~0.7 U/kg/day (~{0.7 * bw:.0f} U/day for "
+            "this patient); meal boluses are typically 0.4-1.0 U per "
+            "10 g carbs adjusted by insulin sensitivity")
 
 
 def controls(episode: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

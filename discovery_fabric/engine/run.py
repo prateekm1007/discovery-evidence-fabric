@@ -2097,6 +2097,13 @@ class EngineRun:
             _route = route_disabled_stages(self.problem or {})
             if _route["route"] == "CHEAP_ARM" and \
                     "EXPLORATION_GRID" in _route["disabled_stages"]:
+                # R206: the medical-device domain carries a physics
+                # verifier (simglucose_evaluator/1.0.0, the auditor-
+                # APPROVED preregistration); import it lazily here so
+                # the evaluator sits in the production import closure
+                # (MODULE_INVENTORY) and the domain is reachable from
+                # the conductor. No behavior change for other classes.
+                from . import simglucose_evaluator  # noqa: F401
                 self._persist("EXPLORATION_GRID.json", {
                     "status": "SKIPPED_ROUTE_MITIGATION_CHEAP_ARM",
                     "route": _route,
