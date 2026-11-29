@@ -1,0 +1,72 @@
+{
+ "record": "R200S1_ROUND_STATUS/1.0.0",
+ "authority": "owner D1-D4 (R200 session; auditor state score 2 held, no new coder report prior)",
+ "d1_rediscovery": {
+  "control": {
+   "n_km": 8,
+   "n_kx": 8,
+   "auc": 1.0,
+   "gate_met": true,
+   "note": "two-component rubric (CORE+ENABLER); the r199s1 Y/X control legs (perfect raw verdicts, AUC=0.5 under the order-flip decoder) are the disclosed Art. 19 artifact that motivated this re-score"
+  },
+  "rescore_registered_scale": {
+   "evidence": 0.156,
+   "baseline": 0.1,
+   "separation_strict": true,
+   "gate_met": false
+  },
+  "rescore_majority_variant": {
+   "evidence": 0.075,
+   "baseline": 0.025,
+   "gate_met": false
+  },
+  "verdict": "GATE 7 NOT MET — evidence 0.156 >= 0.30 FAILS on the registered 0-1 scale; separation exists (0.156 > 0.100) but is carried by 5 FULL/1 PARTIAL evidence items vs 1 FULL/3 PARTIAL baseline; the first SUMMARY.json 0.312 was a 0-2-scale unit error, corrected in VERIFY.json and never asserted",
+  "leg_composition_disclosure": "gpt6luna-ctai judge legs began failing HTTP 402 mid-run (balance exhausted mid-session); 65/160 legs typed TYPED_JUDGE_FAILURE HTTP402; deepseek-tr legs are complete (80/80); the recompute uses every valid leg and no leg was re-rolled",
+  "kill_consequence": "per the registered rubric gate: the rediscovery arm stays ALIVE for evidence gathering (separation measured) but gate 7 remains open at evidence<0.30; NOT retired — the kill condition was 'no separation', and separation now exists"
+ },
+ "d2_hy4_probe": {
+  "result": "HTTP 401 invalid_api_key (re-probed this session, r200s1_seat_probe.json) -> typed INFRA_BLOCKED per the D2 kill criterion"
+ },
+ "d3_gpt_generator": {
+  "result": "ctai balance RESTORED at session open (probe 200, pong OK) then EXHAUSTED mid-session (HTTP 402 need 1000 have 0.0000000000); the probe run's 8x6=48 generation calls are TYPED_GEN_FAILURE RouteRefused(payment_required) except ONE successful departure draw (r176i-02, committed in full) before the balance drained",
+  "summary_from_bytes": {
+   "n": 6,
+   "machine_wins": 0,
+   "candidate_genuine": 0,
+   "status": "PENDING_AUDITOR — no two-family verdict until the Anthropic leg lands on the committed texts"
+  },
+  "verdict": "INFRA_BLOCKED (Art. 15) — no frontier conclusion; the gpt-6-luna generator question stays OPEN; needs ctai balance restore (owner action)"
+ },
+ "d4_tails": {
+  "latency": {
+   "n": 24,
+   "median_s": 65.8,
+   "p95_s": 99.1,
+   "max_calls": 6,
+   "gates": {
+    "median<=120": true,
+    "p95<=300": true,
+    "calls<=12": true
+   },
+   "tail_items_this_session": [
+    "r176i-23-softactuator-speed-force 81.4s",
+    "r176i-24-cui-inspection 112.5s"
+   ]
+  },
+  "ablation": {
+   "n": 24,
+   "WIN": 3,
+   "TIE": 19,
+   "LOSS": 2,
+   "paired_delta": 1,
+   "verdict": "PRUNE",
+   "note": "n=24 CONFIRMS the r192s2 PRUNE (21 pairs delta 0.000 -> 24 pairs delta +1, sign p=0.5, CI includes 0); items 22-24 delivered TIE/TIE/WIN against the pre-declared 3/3-WIN bar"
+  }
+ },
+ "integrity": {
+  "sealed_holdout": "SHA-only custody unchanged (seal 81a7b768…); no release (DEV gate still failed)",
+  "secrets": "vault digest-only; .env.keys gitignored; no key values in this record",
+  "constitution": "EPISTEMIC_CONSTITUTION.md v3.3.0 digest 153ac62efca36c2d verified at session open and re-read before this commit; no new guard/claim kinds, articles or round folders",
+  "decoder_fix": "the r191s2 SPLIT tallies and the r199s1 control AUC=0.5 are an order-flip decoder artifact (Art. 19 class) — disclosed, and the re-score decodes the SAME committed texts under the registered rubric"
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "record": "R200S1_ABLATION_VERDICT/1.0.0",
+ "authority": "owner D4 (ablation n=24 confirm) + pre-declared keep rule (claim c-0298) + n=21 interim reading (eval/r186s1_ablation/STATUS.json)",
+ "n": 24,
+ "WIN": 3,
+ "TIE": 19,
+ "LOSS": 2,
+ "paired_delta": 1,
+ "mean_paired_delta": 0.0417,
+ "items_22_24_outcomes": [
+  "TIE",
+  "TIE",
+  "WIN"
+ ],
+ "statistics": {
+  "normal_approx_delta_ci": [
+   -0.1402,
+   0.2235
+  ],
+  "wilson_win_rate_all_pairs": [
+   0.0434,
+   0.31
+  ],
+  "wilson_win_rate_decisive": [
+   0.2307,
+   0.8824
+  ],
+  "wilson_wins_plus_ties": [
+   0.7415,
+   0.9768
+  ],
+  "sign_test_one_sided_p": 0.5
+ },
+ "verdict": "PRUNE",
+ "action": "PRUNE critique+revise from the served recipe: 6 -> 4 generator calls/item (problem_router 2.1.0 per the pre-declared action); the r186/r191 bytes stay committed as evidence",
+ "reasons": [
+  "pre-declared bar NOT met: items 22-24 delivered ['TIE', 'TIE', 'WIN'] (needed 3/3 WIN)",
+  "normal-approx 95% CI on the paired delta [-0.1402, +0.2235] includes 0",
+  "sign test on decisive pairs: 3W/2L, one-sided p=0.500 — not significant",
+  "mean paired delta +0.0417 is within noise of the n=21 delta (0.000); one additional WIN does not establish value-add",
+  "statistical honesty note: the Wilson-on-WIN-rate-among-all-pairs variant [0.0434, 0.3100] has lower > 0, but it counts the 2 LOSSes as mere non-wins — reported, not relied on (Art. 6: never optimize for the gate)"
+ ],
+ "pre_declared_bar": "items 22-24 needed +3 WINS to move the verdict off PRUNE (STATUS.json n=21 interim reading)",
+ "disclosures": [
+  "the Wilson-on-all-pairs variant would read KEEP; the pre-declared interim reading, the sign test and the delta CI all read PRUNE — the conservative, pre-committed reading is enacted",
+  "median wall for the FULL arm includes judge-leg time; the delivery-arm latency is measured separately (r191s2_singlearm_latency, 24/24, median 65.8s)"
+ ]
+}
