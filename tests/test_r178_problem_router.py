@@ -88,9 +88,11 @@ def test_route_disabled_stages_union_with_caller():
 
 
 def test_router_version_stamped():
-    # R195: LLM critic retired, critique+revise pruned -> 2.1.0
+    # R195: LLM critic retired, critique+revise pruned -> 2.1.0;
+    # R201s2: the physics-binding ROLE gate -> 2.2.0 (recipe and call
+    # budget unchanged — the gate types the genuine-win candidate)
     assert route_for_problem(MITIGATION)["router_version"] \
-        == ROUTER_VERSION == "problem_router/2.1.0"
+        == ROUTER_VERSION == "problem_router/2.2.0"
     # the shipped path makes ZERO LLM-critic calls
     assert route_for_problem(MITIGATION)["critic_calls"] == 0
     assert route_for_problem(INVENTION)["critic_calls"] == 0

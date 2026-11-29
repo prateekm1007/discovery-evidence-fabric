@@ -1,0 +1,131 @@
+{
+ "record": "R201S2_BIND_RATES/1.0.0",
+ "router_version": "problem_router/2.2.0",
+ "role_gate": "physics-binding/1.0.0 (problem_router/2.2.0)",
+ "surface": "5 real committed generation texts (eval/r176_invention_run/gen_r176i-01..05, agnes-3.0-flash, departure arm) + the 5 baselines as comparison rows",
+ "n_texts": 5,
+ "bind_rate": {
+  "definition": "fraction of the 5 real champion texts with role == physics_bound (>=1 registry check binds the text's OWN numbers and runs)",
+  "value": 1.0,
+  "n_bound": 5,
+  "n": 5
+ },
+ "mis_bind_rate": {
+  "definition": "among all bound (check, kwarg, claim) triples, the fraction whose claim sentence names none of the kwarg's physical-role words — the typed cost of BINDING_IS_DIMENSIONAL_ONLY made numerical",
+  "n_triples": 96,
+  "n_mis": 93,
+  "value": 0.969,
+  "note": "the span-word test is deterministic and conservative-by-construction (a sentence naming the role word with different vocabulary still counts as mis-bind; the number UPPER-bounds the true semantic mis-bind rate)"
+ },
+ "rows": [
+  {
+   "item": "r176i-01-ironair-efficiency",
+   "text_chars": 5382,
+   "n_numeric_claims": 7,
+   "role": "physics_bound",
+   "bound_checks": [
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "humidity_permeability_ratio"
+   ],
+   "baseline_role": "physics_bound",
+   "baseline_n_claims": 2,
+   "router_version": "problem_router/2.2.0"
+  },
+  {
+   "item": "r176i-02-thermoelectric-zt",
+   "text_chars": 3699,
+   "n_numeric_claims": 6,
+   "role": "physics_bound",
+   "bound_checks": [
+    "arrhenius_rate_ratio",
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "humidity_permeability_ratio",
+    "impact_erosion_rate",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate"
+   ],
+   "baseline_role": "physics_bound",
+   "baseline_n_claims": 4,
+   "router_version": "problem_router/2.2.0"
+  },
+  {
+   "item": "r176i-03-ro-desal-energy",
+   "text_chars": 4275,
+   "n_numeric_claims": 10,
+   "role": "physics_bound",
+   "bound_checks": [
+    "archard_wear",
+    "arrhenius_rate_ratio",
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "fatigue_miner",
+    "humidity_permeability_ratio",
+    "impact_erosion_rate",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate",
+    "npsh_margin",
+    "surge_margin"
+   ],
+   "baseline_role": "physics_CONTRADICTED",
+   "baseline_n_claims": 9,
+   "router_version": "problem_router/2.2.0"
+  },
+  {
+   "item": "r176i-04-fastcharge-graphite",
+   "text_chars": 4307,
+   "n_numeric_claims": 11,
+   "role": "physics_bound",
+   "bound_checks": [
+    "archard_wear",
+    "arrhenius_rate_ratio",
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "fatigue_miner",
+    "humidity_permeability_ratio",
+    "impact_erosion_rate",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate",
+    "npsh_margin",
+    "surge_margin"
+   ],
+   "baseline_role": "physics_bound",
+   "baseline_n_claims": 15,
+   "router_version": "problem_router/2.2.0"
+  },
+  {
+   "item": "r176i-05-pv-passive-cooling",
+   "text_chars": 5110,
+   "n_numeric_claims": 22,
+   "role": "physics_bound",
+   "bound_checks": [
+    "archard_wear",
+    "arrhenius_rate_ratio",
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "humidity_permeability_ratio",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate",
+    "npsh_margin",
+    "wagner_number"
+   ],
+   "baseline_role": "physics_bound",
+   "baseline_n_claims": 32,
+   "router_version": "problem_router/2.2.0"
+  }
+ ],
+ "art12_calibration": {
+  "sensitivity": "the gate fires physics_bound on real champion output at the measured bind_rate",
+  "false_kill": "a physics_UNBOUND/CONTRADICTED champion still ships (role gate, not admission gate) — no candidate is killed; the false-kill cost is a mislabeled role, disclosed in the genuine-win record"
+ },
+ "integrity": "zero LLM, zero network; deterministic recomputable"
+}

@@ -1,7 +1,11 @@
-"""discovery_fabric/engine/problem_router.py — R195 SHIP: every problem
-class routes to best-of-N + the deterministic verifier (4 calls, ZERO
-LLM-critic calls). Supersedes problem_router/2.0.0 (best-of-N +
-critique + revise + verifier, 6 calls).
+"""discovery_fabric/engine/problem_router.py — R195 SHIP + R201s2
+PHYSICS-BINDING ROLE GATE: every problem class routes to best-of-N +
+the deterministic verifier (4 calls, ZERO LLM-critic calls), and a
+champion that wants the genuine-win ROLE must additionally pass the
+deterministic physics-binding chain (2.2.0). Supersedes
+problem_router/2.1.0 (best-of-N + deterministic verifier, 4 calls —
+the recipe and call budget are unchanged; 2.2.0 adds a ROLE gate on
+top, never a new admission gate on candidates).
 
 TWO MEASURED RETIREMENTS ride this version:
   * critique+revise PRUNED — eval/r192s2_dir4_prune_verdict.json,
@@ -57,12 +61,29 @@ WHAT IT DOES NOT DO: no routing on domain keywords, no heuristics, no
 prompt changes, no verifier weakening (the composer's deterministic
 contract + constraint + consistency checks run on EVERY route — the
 verifier is not a stage you can save cost on; the DIR-4 ablation tests
-stages, not the verifier legs)."""
+stages, not the verifier legs).
+
+R201s2 ROLE GATE (2.2.0, owner R200 D3 under claim c-0307/c-0315): a
+champion text that wants the GENUINE-WIN role must run the
+deterministic physics-binding chain on its own numbers —
+extract_numeric_claims -> claims_for_binding -> bind_claims ->
+run_on_row (the frozen physics_checks registry, dimensional binding
+only). The gate is a ROLE gate, not an admission gate: a champion
+that binds at least one registry check with verdict RUN and no
+SIGN_CONTRADICTION earns the role claim "physics_bound"; a champion
+whose numbers bind NO check, or whose asserted direction is
+CONTRADICTED by the computation, is recorded "physics_UNBOUND"/"
+physics_CONTRADICTED" typed — the champion still ships (the verifier
+already admitted it), but the genuine-win record carries the typed
+physics-role field and an UNBOUND/CONTRADICTED champion is never
+counted as a genuine win without the auditor seeing the type. Zero
+LLM, zero network: the whole chain is the committed deterministic
+modules (numeric_claims + onrow_physics + physics_checks)."""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-ROUTER_VERSION = "problem_router/2.1.0"
+ROUTER_VERSION = "problem_router/2.2.0"
 
 #: the shipped recipe is 4 generator calls (best-of-N over 4 draws) +
 #: the deterministic verifier. ZERO LLM-critic calls in production.
@@ -204,4 +225,168 @@ def route_disabled_stages(problem: Dict[str, Any],
         "recipe": _SHIPPED_RECIPE,
         "critic_calls": PRODUCTION_CRITIC_CALLS,
         "note": note,
+    }
+
+
+# ---------------------------------------------------------------------------
+# R201s2 (owner R200 D3, claims c-0307/c-0315): the physics-binding
+# ROLE GATE. Deterministic, zero LLM, zero network. The chain is the
+# committed modules themselves — numeric_claims (number+unit extraction
+# with pint discipline), onrow_physics (dimensional-only binding against
+# the frozen physics_checks registry). A REFUSED chain leg is typed
+# (UNKNOWN_CHECK / ONROW_UNITS_UNMAPPED / PENDING_INPUTS), never silent.
+# ---------------------------------------------------------------------------
+
+#: the registry checks the role gate may run (the frozen registry minus
+#: the four checks whose kwargs INPUT_UNITS does not cover — those are
+#: typed ONROW_UNITS_UNMAPPED by run_on_row itself and are excluded here
+#: so the gate never fires a structurally-refused leg as a "bind").
+def _role_gate_registry() -> List[str]:
+    try:
+        from . import onrow_physics as _orp
+        from . import physics_checks as _pc
+        return sorted(set(_pc.CHECKS) & set(_orp.INPUT_UNITS))
+    except Exception:  # noqa: BLE001 — import-time safety, typed below
+        return []
+
+
+def physics_role_for_champion(champion_text: str,
+                              direction_text: str = ""
+                              ) -> Dict[str, Any]:
+    """The 2.2.0 ROLE GATE: run the deterministic physics-binding chain
+    on a champion's own text and return its typed physics role.
+
+    Returns {"role": "physics_bound" | "physics_UNBOUND" |
+    "physics_CONTRADICTED" | "physics_NO_NUMBERS",
+    "checks_run": [...], "checks_run_verdict": [...],
+    "sign_checks": [...], "n_numeric_claims": int,
+    "router_version": ...}.
+
+    role semantics (typed, never silent):
+      physics_bound         >=1 registry check binds the text's own
+                             numbers and runs (verdict RUN) with no
+                             SIGN_CONTRADICTION;
+      physics_CONTRADICTED  a bound check's computation contradicts an
+                             unambiguous direction the text asserts;
+      physics_UNBOUND       the text carries numbers but none bind any
+                             registry check (dimensional-only binding:
+                             no compatible unit anywhere);
+      physics_NO_NUMBERS    extract_numeric_claims finds no number+unit
+                             pair (nothing to bind — the F80 disclosure
+                             class).
+
+    The chain never kills a candidate (the verifier already admitted
+    it); the role is recorded on the genuine-win path so an UNBOUND or
+    CONTRADICTED champion is never silently counted as a genuine win.
+    """
+    out: Dict[str, Any] = {
+        "router_version": ROUTER_VERSION,
+        "role_gate": "physics-binding/1.0.0",
+        "checks_run": [],
+        "checks_run_verdict": [],
+        "sign_checks": [],
+        "n_numeric_claims": 0,
+    }
+    try:
+        from .numeric_claims import extract_numeric_claims
+        from .onrow_physics import run_on_row
+    except Exception as e:  # noqa: BLE001 — typed import failure
+        out.update({"role": "physics_UNBOUND",
+                    "typed": f"ROLE_GATE_IMPORT_FAILURE {type(e).__name__}"})
+        return out
+
+    extraction = extract_numeric_claims(champion_text or "")
+    claims = extraction.get("claims", [])
+    out["n_numeric_claims"] = len(claims)
+    if not claims:
+        out["role"] = "physics_NO_NUMBERS"
+        out["note"] = ("no number+unit pair in the champion text — "
+                       "nothing to bind (the F80 disclosure class)")
+        return out
+
+    ran = 0
+    contradicted = False
+    for check_id in _role_gate_registry():
+        res = run_on_row(check_id, extraction, direction_text)
+        out["checks_run"].append(check_id)
+        out["checks_run_verdict"].append(
+            {"check_id": check_id, "verdict": res.get("verdict"),
+             "typed": res.get("typed"),
+             "row_claim_inputs": res.get("row_claim_inputs", [])})
+        sc = res.get("sign_check") or {}
+        if sc:
+            out["sign_checks"].append(
+                {"check_id": check_id, **sc})
+        # ROLE-GATE BINDING DISCIPLINE: run_on_row fills unbound kwargs
+        # with committed reference ASSUMPTIONS, so verdict==RUN alone
+        # would make ANY number-carrying text trivially "bound". A check
+        # counts for the role only when the champion's OWN numbers bound
+        # at least one input (row_claim_inputs non-empty) — the
+        # mis-bind-rate measurement (r201s2_bind_rates) exists to keep
+        # this honest.
+        if res.get("verdict") == "RUN" and res.get("row_claim_inputs"):
+            ran += 1
+            if sc.get("verdict") == "SIGN_CONTRADICTION":
+                contradicted = True
+    if contradicted:
+        out["role"] = "physics_CONTRADICTED"
+        out["note"] = ("a bound registry check contradicts an "
+                       "unambiguous direction the text asserts — the "
+                       "champion ships but the genuine-win count must "
+                       "carry this type")
+    elif ran > 0:
+        out["role"] = "physics_bound"
+        out["note"] = (f"{ran} registry check(s) bind the champion's "
+                       "own numbers and run (dimensional binding only)")
+    else:
+        out["role"] = "physics_UNBOUND"
+        out["note"] = ("the text carries numbers but none bind any "
+                       "registry check (dimensional-only binding found "
+                       "no compatible unit; PENDING_INPUTS legs are "
+                       "typed in checks_run_verdict)")
+    return out
+
+
+def genuine_win_role(problem: Dict[str, Any], champion_text: str,
+                     machine_verdict: str
+                     ) -> Dict[str, Any]:
+    """The selection-facing 2.2.0 composition: the AM53 genuine-win
+    definition (novel-strategy champion + blind WIN) AND the physics
+    role gate. Returns the typed record the slice/run persists with
+    every genuine-win candidate — the champion's physics role is part
+    of the candidate record, never a silent field.
+
+    machine_verdict: the blind panel's verdict string ("WIN"/"TIE"/
+    "LOSS"/None). The role gate does NOT change the verdict; it types
+    the candidate so an UNBOUND/CONTRADICTED champion is counted as
+    genuine only with its physics role disclosed."""
+    route = route_for_problem(problem)
+    role = physics_role_for_champion(champion_text or "",
+                                     champion_text or "")
+    novel_arm = route.get("problem_class") == "novel-mechanism"
+    candidate = bool(novel_arm and machine_verdict == "WIN")
+    return {
+        "router_version": ROUTER_VERSION,
+        "route": route["route"],
+        "problem_class": route["problem_class"],
+        "machine_verdict": machine_verdict,
+        "novel_strategy_arm": novel_arm,
+        "candidate_for_genuine": candidate,
+        "physics_role": role["role"],
+        "physics_role_detail": {
+            "n_numeric_claims": role["n_numeric_claims"],
+            "bound_checks": [c["check_id"] for c in
+                             role["checks_run_verdict"]
+                             if c.get("row_claim_inputs")],
+            "sign_contradictions": [s for s in role["sign_checks"]
+                                    if s.get("verdict")
+                                    == "SIGN_CONTRADICTION"],
+        },
+        "genuine_win_counted": bool(
+            candidate and role["role"] != "physics_CONTRADICTED"),
+        "note": ("AM53 + physics role: a CONTRADICTED champion is "
+                 "never counted genuine without the auditor seeing the "
+                 "type; UNBOUND/NO_NUMBERS candidates are counted with "
+                 "the typed disclosure (the role gate discloses, it "
+                 "does not admit or kill)"),
     }

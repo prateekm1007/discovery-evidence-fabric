@@ -5,31 +5,146 @@
  "generator_model": "openai/gpt-6-luna",
  "machine_judge_seat": "deepseek-tr",
  "draws": {
-  "departure": "TYPED_GEN_FAILURE RouteRefused",
-  "relaxation": "TYPED_GEN_FAILURE RouteRefused",
-  "contradiction": "TYPED_GEN_FAILURE RouteRefused",
-  "plain": "TYPED_GEN_FAILURE RouteRefused"
+  "departure": "## Proposal: a reversible Li⁺-storage shuttle inside the anode\n\nA plausible mechanism to test is **redox-mediated lithium buffering**: reversibly store incoming lithium in a thin, electronically connected redox-active phase distributed through a graphite-dominant anode, then transfer it into graphite over the rest of the charge or during a subsequent low-current interval.\n\n### Departure contract\n\n- **Cross-domain precedent:** Redox-flow batteries use soluble redox couples to carry charge through a liquid phase and exchange it at an electrode. The relevant physical principle is **reversible Faradaic redox storage**, not faster solid-state diffusion. This is an analogy, not evidence that a redox shuttle will work inside a graphite anode.\n- **Nearest prior art in this domain:** Electrode thinning, graphite surface/coating changes, electrolyte additives, and brief preheating. These seek to improve transport or reduce plating at the graphite–electrolyte interface. The proposed mechanism instead adds a **temporary, reversible lithium-storage pathway**.\n- **The departure:** Incoming Li⁺ would first be reduced into a redox-active host with a potential above the graphite plating threshold, then transferred into graphite as its local lithium concentration and potential permit. The changed principle is **additional chemical storage coupled to graphite**, rather than a parameter change to graphite diffusion or interfacial transport.\n- **Direction check:** The stated failure is a surface-potential drop below the plating threshold because Li arrives faster than graphite can absorb it. A suitable buffer must accept lithium at a *less reducing* potential than plating and release it toward graphite without driving the graphite surface more negative. If the mediator instead accelerates Li delivery to graphite or requires a lower potential to store lithium, it pushes in the wrong direction.\n- **Enabling conditions and envelope:** The redox phase must be immobilized or otherwise prevented from migrating to the cathode; remain reversibly accessible in a liquid electrolyte; retain capacity and kinetics over 1,000 cycles; work without preheating above 60 °C; and add little inactive mass or volume so the complete cell remains at least 200 Wh/kg. Graphite must remain the dominant anode, with silicon at or below 10 wt%. These are requirements to demonstrate, not established properties of a known material.\n- **Steelman:** The strongest objection is that the buffer only relocates the bottleneck: it may saturate quickly, add too much mass, cause voltage hysteresis or parasitic reactions, and still fail to transfer lithium into graphite at the required rate. Worse, its redox potential may overlap lithium plating, or the extra phase may damage cycle life and energy density. The proposal survives only if it shows a measurable, reversible lithium inventory in the buffer during 4C charging, followed by transfer into graphite, while independently ruling out metallic lithium.\n\n### Mechanism and falsification test\n\nBuild matched, instrumented graphite-dominant full cells: one with the proposed immobilized redox phase and one otherwise identical control. Keep silicon within the stated limit and use the same liquid electrolyte, electrode loading, format, and thermal history. Charge at **4C continuously at the specified operating temperature, with no preheating above 60 °C**. Measure cell-level specific energy and cycle life, and use operando measurements capable of distinguishing lithium in graphite, the redox phase, and metallic lithium; confirm post-test with a validated plating assay.\n\n**Falsification criterion:** reject the mechanism if, at 4C, the redox phase does not show reversible lithium uptake followed by transfer to graphite—or if the cell plates lithium, fails to sustain 4C, falls below 200 Wh/kg, or cannot reach 1,000 cycles at that rate. A current-rate improvement alone is not confirmation: it could come from an unrelated change in polarization or transport rather than the proposed buffer.",
+  "relaxation": "### What the constraints forbid—and what they leave open\n\nThey forbid a cell below 200 Wh/kg, fewer than 1,000 cycles at the proposed fast-charge rate, a silicon content above 10 wt% in the anode, a non-liquid electrolyte, and preheating above 60 °C. They also rule out presenting brief preheating to 60 °C as the new mechanism.\n\nThey do **not** specify electrode architecture, current-collector geometry, electrolyte flow or pressure, charging waveform, or how lithium flux is distributed across the anode. Those are possible design variables, not guaranteed solutions: any proposal still has to meet the energy and cycle-life limits in a complete cell.\n\n### Proposed mechanism: redistribute the reaction, not accelerate bulk diffusion\n\nUse a **segmented anode current collector with independently controlled zones**. During 4C charging, a controller measures local anode potential and directs more current to zones with greater plating margin, while limiting current to zones approaching the plating threshold. The intended effect is to prevent localized surface-potential dips by spreading lithium insertion more evenly over the electrode’s area and time. This does not make lithium diffuse faster through graphite; it tests whether uneven local flux is a consequential part of the apparent diffusion limit.\n\nThe design would retain a graphite-dominant anode (≤10 wt% silicon) and liquid electrolyte, and would use no preheat above 60 °C. Segmentation, wiring, and control electronics must be included when assessing cell-level energy density and cycle life; neither compliance is established by the mechanism alone.\n\n### Concrete falsification test\n\nBuild otherwise matched cells with segmented, independently controlled collectors and conventional collectors. At the same temperature, cell design, state-of-charge window, and **4C sustained charge**, measure spatially resolved anode potential and lithium-metal formation, then cycle for 1,000 cycles.\n\nThe proposal is falsified if the segmented cells cannot sustain 4C without detectable plating, or if they do so only by violating the energy-density or cycle-life thresholds. A particularly direct falsifier of the mechanism is finding that local current redistribution does not improve the minimum anode potential or reduce plating relative to the matched conventional cells.",
+  "contradiction": "## Core contradiction\n\nAt 4C, lithium must enter graphite faster, but raising the incoming flux drives the anode surface potential toward lithium plating before solid-state diffusion can carry lithium into the particle interior. The desired change is therefore: **increase lithium uptake throughout the graphite particle without increasing surface lithium accumulation or lowering the surface potential into the plating regime.**\n\n## Proposed mechanism: field-assisted, distributed intercalation\n\nUse **reversible electrochemical strain** to create a small, dynamically controlled lattice expansion in graphite during charging. A mechanically compliant, electronically conductive scaffold around graphite particles would transmit that strain while preserving electrical contact. The intended physical principle is **stress-coupled chemical-potential transport**: in a stressed solid, lithium’s chemical potential includes a mechanical contribution, which can alter both its diffusion driving force and its partitioning between particle surface and bulk.\n\nIf the imposed strain lowers the effective barrier for lithium migration through graphite—or makes interior insertion energetically more favorable than surface accumulation—lithium could be absorbed more uniformly at 4C, keeping the surface potential above the plating threshold. The strain would be generated in-cell by a reversible actuator layer or mechanically coupled electrode component, not by preheating. The design would still require a liquid electrolyte, a graphite-dominant anode, and enough inactive-material budget to meet 200 Wh/kg and 1000-cycle requirements.\n\nThis is a **testable hypothesis, not an established solution**. The mechanism only resolves the contradiction if strain increases bulk transport or interior uptake without merely changing electrode geometry, temperature, or capacity.\n\n## Concrete falsification test\n\nCompare otherwise matched graphite-anode cells—with and without the strain-coupling structure—at the same graphite loading, porosity, electrolyte, temperature, pressure, and charge protocol. Measure:\n\n- graphite lattice strain and lithium concentration profiles during 4C charging;\n- anode surface potential versus Li/Li⁺ with a reference electrode;\n- metallic lithium directly after charging, using a validated quantitative method such as titration-based gas chromatography, corroborated by cryogenic microscopy or equivalent analysis.\n\n**Falsify the mechanism** if the strain-enabled cell cannot sustain 4C while keeping the anode potential above the lithium-plating threshold and showing no measurable metallic lithium—or if any improvement disappears when temperature and electrode geometry are matched. A viable device must then also demonstrate at least 1000 cycles at that rate and cell-level energy density of at least 200 Wh/kg.",
+  "plain": "**Proposed mechanism: reversible, field-driven lithium redistribution within graphite.** Pattern the graphite coating as electrically isolated microdomains connected to the current collector through nanoscale, lithium-ion-selective resistive necks. During charging, the resulting local potential gradients would drive lithium already entering the graphite away from crowded particle surfaces and toward underused interior regions. This is intended to raise the *effective* solid-state uptake rate—not merely improve electrolyte transport—so the graphite surface does not reach the lithium-plating potential at 4C. The effect must be reversible and require neither elevated temperature nor a non-liquid electrolyte.\n\nThis is a hypothesis, not an established mechanism. It would count only if the resulting cell retained **≥200 Wh/kg at cell level**, used a **graphite-dominant anode with ≤10 wt% silicon**, and completed **≥1,000 cycles at 4C** without plating.\n\n**Falsification test:** Build matched cells with and without the patterned necks, holding chemistry, loading, porosity, electrolyte, and thermal history constant. At 25°C, charge at 4C while measuring anode potential against a reference electrode and using operando spatially resolved diffraction or equivalent imaging to track lithium distribution; then quantify metallic lithium after charging with a validated, plating-sensitive assay. The mechanism is falsified if the patterned cells do not show measurably faster redistribution into graphite interiors and a higher plating-free 4C uptake than controls—or if they show plating, miss either the energy-density or cycle-life threshold, or require preheating above 60°C."
  },
  "baseline_draws": {
-  "0": "TYPED_GEN_FAILURE RouteRefused",
-  "1": "TYPED_GEN_FAILURE RouteRefused",
-  "2": "TYPED_GEN_FAILURE RouteRefused",
-  "3": "TYPED_GEN_FAILURE RouteRefused"
+  "0": "**Proposed mechanism: reversible electrochemical lithium buffering at the graphite–current-collector interface.**\n\nAdd a thin, electrically connected, lithium-hosting interlayer between the copper current collector and graphite coating. It would use a high-diffusivity host with a lithium chemical potential slightly above graphite’s during charge. The layer is designed to act as a *reversible flux buffer*: it temporarily accepts lithium when the graphite surface is approaching the plating potential, then releases that lithium into the graphite through its basal interface as the graphite’s solid-state diffusion catches up. Thus, the layer would not increase graphite’s intrinsic diffusion coefficient; it would reduce peak surface flux and potential polarization by decoupling the incoming current briefly from graphite uptake. It must be thin and low-mass enough to retain cell-level energy density of at least 200 Wh/kg, use liquid electrolyte, and keep silicon at or below 10 wt%.\n\nThis is a hypothesis, not an established solution. Its central risk is that the interlayer may merely store lithium irreversibly, add resistance, or fail to buffer the graphite surface—the same local plating limit would then remain.\n\n**Falsification test:** Build matched full-format cells with and without the interlayer, matched for graphite loading, electrolyte, and cell-level energy density. At a cell temperature no higher than 60 °C, charge the test cells at a sustained 4C rate while measuring anode potential against a reference electrode and using an operando method capable of detecting metallic lithium. The mechanism is falsified if the interlayer cell reaches the lithium-plating potential or shows metallic-lithium deposition during the charge, or if it does not show reversible interlayer lithium uptake followed by release into graphite. A separate cycling run must verify at least 1,000 cycles at that 4C rate while retaining the required energy density; failure to meet either constraint rejects the proposed mechanism as a viable solution.",
+  "1": "**Proposed mechanism: a reversible, distributed lithium-buffer phase inside the graphite anode.** Add a small volume fraction of electronically connected, liquid-electrolyte-wetted porous carbon host whose pore surfaces reversibly store lithium as a confined, nonmetallic adsorbed/intercalated phase. During 4C charging, this phase temporarily accepts lithium near the anode surface, limiting the local lithium concentration and preventing the surface potential from crossing the Li/Li⁺ plating threshold. Lithium then transfers from the buffer into graphite on a slower timescale. The buffer is a kinetic reservoir—not a replacement anode—so the cell remains graphite-dominant and needs no silicon above 10 wt%, solid electrolyte, or high-temperature preheat.\n\nThe proposed rate advantage comes from bypassing the slowest step identified in the prompt: lithium need not immediately diffuse deep into graphite to avoid surface accumulation. It does, however, depend on the buffer having adequate reversible capacity and fast exchange with graphite; those are unproven design requirements, not established performance claims.\n\n**Falsifying test:** Build matched EV-format cells with and without the buffer, keeping graphite loading, electrolyte, electrode geometry, and formation protocol fixed. At 25°C, charge at 4C to the same upper cutoff without preheating; use a calibrated anode reference electrode to track anode potential, then quantify metallic lithium after charging with a validated plating-sensitive assay. The mechanism is falsified if the buffered cell either crosses the Li/Li⁺ plating potential or shows detectable metallic lithium during the charge, or if it cannot sustain 4C while meeting **≥200 Wh/kg cell-level energy density and ≥1,000 cycles at that rate**.",
+  "2": "**Proposed mechanism: a reversible, electronically gated lithium-storage layer inside the graphite anode.**\n\nAdd a thin, porous, lithium-ion-conducting but electronically insulating scaffold through the graphite coating, with electronically switchable gates at its interfaces. During 4C charging, the gates transiently reduce lithium-ion access to graphite particles whose local surface potential is approaching the plating threshold and redirect flux toward underused particles and deeper regions of the electrode. This aims to limit local surface overpotential while the graphite bulk continues to take up lithium; the scaffold is a flux-distribution mechanism, not a faster-diffusion claim. On discharge, the gates reopen. The design must retain a liquid electrolyte and keep silicon at or below 10 wt%.\n\nThis is a **hypothesis**, not an established route to the target. Its central physical risk is that redistribution cannot overcome the graphite’s intrinsic solid-state diffusion limit: it may merely move the plating hotspot, add resistance, or consume too much inactive mass to meet the energy-density requirement.\n\n**Concrete falsification test:** Build matched EV-format cells with and without the gated scaffold, using the same graphite-dominant electrode loading, electrolyte, and thermal conditions. At ambient temperature, charge the test cells continuously at 4C without preheating above 60 °C, then assess plating with a validated, spatially resolved operando method and confirm by post-test analysis. The mechanism is falsified if the scaffold cells show lithium plating during 4C charge, or if they cannot also meet **≥200 Wh/kg cell-level energy density** and **≥1,000 cycles at that 4C rate** under a prespecified cycling protocol.",
+  "3": "## Proposed mechanism: reversible graphite staging–front propagation\n\nUse a graphite-dominant anode with a deliberately **graded distribution of graphite particle sizes and crystallographic diffusion lengths**. The aim is not to make lithium diffuse faster inside every particle, but to keep the anode surface from having to accept the full instantaneous flux.\n\nAt 4C, lithium would enter a population of short-diffusion-length graphite domains first. As those domains approach their next staging transition, their equilibrium potential changes and lithium insertion shifts toward a second population with longer diffusion lengths. The resulting moving, reversible staging front would spread uptake over the anode’s thickness and particle population, buffering surface concentration and keeping the local anode potential above the lithium-plating potential. This directly targets the stated failure: solid-state diffusion makes surface lithium accumulate faster than the graphite bulk can absorb it.\n\nThe proposed cell would retain a graphite-dominant anode (silicon ≤10 wt%), liquid electrolyte, and no preheat above 60 °C. Particle grading and electrode architecture would have to be tuned so the added inactive material and porosity do not reduce cell-level energy density below 200 Wh/kg. That energy-density requirement and ≥1,000-cycle life at 4C are design targets, not consequences established by the mechanism alone.\n\n**Concrete falsification test:** In matched cells, charge the graded-graphite design and a control at 4C and the same temperature, using a three-electrode setup to measure anode potential against Li/Li⁺. Simultaneously measure staging-front motion operando (for example, by spatially resolved diffraction), then quantify metallic lithium after charge with a validated plating assay. The mechanism is falsified if the graded cell shows no staging-linked redistribution of lithium uptake, or if it reaches the plating potential / forms metallic lithium at 4C before completing charge. It also fails the stated capability target if it cannot meet both ≥200 Wh/kg and ≥1,000 cycles under that 4C protocol."
  },
  "gate": {
-  "departure": "NO_FALSIFICATION_TEST",
-  "relaxation": "NO_FALSIFICATION_TEST",
-  "contradiction": "NO_FALSIFICATION_TEST",
-  "plain": "NO_FALSIFICATION_TEST"
+  "departure": "OK",
+  "relaxation": "OK",
+  "contradiction": "OK",
+  "plain": "OK"
  },
- "champion_arm": null,
- "baseline_pick": null,
- "panel": null,
- "machine_verdict": null,
+ "champion_arm": "departure",
+ "baseline_pick": 3,
+ "panel": {
+  "pair_id": "r176i-04-fastcharge-graphite",
+  "panel_version": "auditor_panel/1.0.0",
+  "generator_family": "openai",
+  "legs": {
+   "machine": {
+    "seat": "deepseek-tr",
+    "family": "deepseek",
+    "verdict": "TIE"
+   },
+   "auditor": {
+    "seat": "auditor-claude",
+    "family": "anthropic",
+    "verdict": null
+   }
+  },
+  "families_distinct": true,
+  "status": "PENDING_AUDITOR"
+ },
+ "machine_verdict": "TIE",
  "candidate_for_genuine": false,
  "calls": {
-  "generator": 8,
+  "generator": 16,
   "critic": 0
  },
- "wall_s": 5.3
+ "wall_s": 50.8,
+ "physics_role_record": {
+  "router_version": "problem_router/2.2.0",
+  "route": "CHEAP_ARM",
+  "problem_class": "novel-mechanism",
+  "machine_verdict": "TIE",
+  "novel_strategy_arm": true,
+  "candidate_for_genuine": false,
+  "physics_role": "physics_CONTRADICTED",
+  "physics_role_detail": {
+   "n_numeric_claims": 6,
+   "bound_checks": [
+    "arrhenius_rate_ratio",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate"
+   ],
+   "sign_contradictions": [
+    {
+     "check_id": "archard_wear",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "biogenic_acid_thinning",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "contact_erosion_per_operation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dewpoint_frost_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dust_layer_ignition_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "faraday_gas_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "foam_index",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "fouling_u_degradation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "humidity_permeability_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "impact_erosion_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "langelier_lsi",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "microbial_growth_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    }
+   ]
+  },
+  "genuine_win_counted": false,
+  "note": "AM53 + physics role: a CONTRADICTED champion is never counted genuine without the auditor seeing the type; UNBOUND/NO_NUMBERS candidates are counted with the typed disclosure (the role gate discloses, it does not admit or kill)"
+ },
+ "transport": "reasoning-effort-none (the r201s2 measured knob; transport only, no prompt change)"
 }
