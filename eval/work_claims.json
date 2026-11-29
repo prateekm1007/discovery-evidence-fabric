@@ -7163,6 +7163,25 @@
     "eval/r200s1_round_status.json"
    ],
    "note": "VERIFIER record (Art. 29(c); recompute, never re-run): scripts/r200s1_verify_rescore.py recomputes the recovery fractions from the leg bytes (registered 0-1 scale: evidence 0.156 / baseline 0.100) and corrects the first SUMMARY.json unit error (0.312 on the 0-2 leg scale); scripts/r200s1_round_record.py re-derives every number in the round record from the artifacts | re-ided on rebase: the concurrent peer session's c-0307 (r200s1-d1d2d3-brief-execution) won the id by push-mutex; this lane's work is disjoint (r200s1-d1-d4-owner-lanes)"
+  },
+  {
+   "claim_id": "c-0313",
+   "work_id": "r201s1-ci-fastcheck-fix",
+   "role": "EXECUTOR",
+   "kind": "measurement",
+   "status": "OPEN",
+   "session_id": "builder-r201s1",
+   "claimed_at": "2026-11-29T08:15:00Z",
+   "lease_expiry": "2026-11-30T08:15:00Z",
+   "base_sha": "1cff432d6e",
+   "scope": "Complete the incomplete CI fix from 1cff432d6: the fetch-all step landed only in the certify job; the FAILING fast-check job (bare checkout, depth-1) still cannot resolve origin/audit/* refs for the Art. 22 real-bytes step (test_article22_fresh_heldout_half_measured exit 128 in CI run 46223487110). Mirror the same fetch step into fast-check (the r11_queue_surface precedent, line 246). No engine change; no new guard/claim kinds; sealed holdout untouched (SHA only).",
+   "artifact_paths": [
+    ".github/workflows/epistemic_certification.yml",
+    "scripts/r201s1_seat_probe.py",
+    "eval/r201s1_seat_probe.json",
+    "eval/r201s1_round_status.json"
+   ],
+   "note": "Carries: (a) fresh seat probes for the owner D2/D3 decision (hy4/ctai/deepseek/agnes, exact owner-delivered keys, digests only); (b) the R200 missing-report disclosure + the missing coder report itself (Art. 5) — the r200s1 session closed without delivering the report, leaving the auditor's checklist stale vs. the landed 1cff432d6 bytes."
   }
  ],
  "corrections": [
@@ -7877,6 +7896,10 @@
    "registered": "2026-11-29T03:41:27Z",
    "role": "EXECUTOR (disjoint lane from the concurrent c-0307 claim; re-ided c-0310..c-0312)",
    "note": "R200 D1-D4 owner lanes; claim-before-work deviation typed (self-caught)"
+  },
+  "builder-r201s1": {
+   "registered_at": "2026-11-29T08:10:00Z",
+   "note": "R201 session: completes the r200s1 CI fix (fast-check fetch), seat re-probes per owner D2/D3, and the missing R200 coder report (owner prompt placeholder never populated)."
   }
  },
  "trailer_violations": [
