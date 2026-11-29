@@ -1,0 +1,16 @@
+{
+ "record": "R199S1_QUOTA_BLOCK/1.0.0",
+ "authority": "OWNER D1-D4 unblock via auditor Anthropic leg (R199)",
+ "measured": {
+  "ctai openai/gpt-6-luna": "HTTP 402 insufficient_balance: need 1000, have 0 (re-probed this round via engine transport)",
+  "deepseek@tokenrouter": "HTTP 200",
+  "agnes (both keys)": "HTTP 200",
+  "hy4@cent-ai": "HTTP 401"
+ },
+ "consequence": {
+  "D1_gpt_generator": "INFRA_BLOCKED at generation: every draw is TYPED_GEN_FAILURE RouteRefused(payment_required). No draw texts exist to blind-judge; the auditor leg cannot rescue a run with no candidates.",
+  "D2_deepseek_generator": "machine judge = ctai (402) -> no valid machine leg; draws are generated but the two-family panel is incomplete (machine leg INFRA_BLOCKED).",
+  "D3_rediscovery_control": "machine control legs available only from deepseek; ctai leg INFRA_BLOCKED; auditor leg pending."
+ },
+ "integrity": "Typed infra failure, NEVER a scientific ceiling claim. No generator-frontier conclusion is drawn from a 402. No threshold weakened; no unvalidated machine leg substituted. The previous frontier claims (R197 deepseek 0/8) remain WITHDRAWN per owner refinement."
+}
