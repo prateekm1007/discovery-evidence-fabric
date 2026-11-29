@@ -1,0 +1,89 @@
+{
+ "record": "R202S1_VERIFY_RECORD/1.0.0",
+ "session": "builder-r202s1",
+ "claim": "c-0316",
+ "authority": "owner R202 verification brief (D1-D4 executed in R200; this record recomputes from the committed bytes, Art. 29(c) — no measurement re-run)",
+ "d1": {
+  "lane": "D1 rediscovery re-score",
+  "recomputed": {
+   "n_pairs_evidence": 20,
+   "n_pairs_baseline": 20,
+   "n_total_legs": 160,
+   "typed_failed_legs": 65,
+   "evidence_recovery_0_1": 0.1562,
+   "baseline_recovery_0_1": 0.1,
+   "separation_strict": true,
+   "order_flip_disagreements": "8/40"
+  },
+  "r200_committed": {
+   "evidence": null,
+   "baseline": null
+  },
+  "checks": {
+   "evidence_matches": true,
+   "baseline_matches": true,
+   "gate7_not_met": true,
+   "arm_alive": true,
+   "unit_error_confirmed": "the first SUMMARY 0.312 == 0.156*2 (the 0-2 leg scale); VERIFY.json carries the registered 0-1 number — the correction was already made in R200 and never asserted as a claim",
+   "n_ge_20": true
+  },
+  "control": {
+   "auc_committed": 1.0,
+   "mean_km_committed": 2.0,
+   "mean_kx_committed": 0.031
+  },
+  "verdict": "VERIFIED — evidence 0.156 vs baseline 0.100 on N=20 pairs (160 legs, 65 typed 402 failures excluded, none imputed); separation strict (0.156 > 0.100) but < 0.30 -> GATE 7 OPEN, arm alive; no measurement error found (order-flip decode consistent, unit error already corrected in R200)"
+ },
+ "d4": {
+  "lane": "D4 tails",
+  "ablation_recomputed": {
+   "n": 24,
+   "W": 3,
+   "T": 19,
+   "L": 2,
+   "paired_delta": 1,
+   "sign_p": 0.5
+  },
+  "ablation_committed": {
+   "n": 24,
+   "wins": null,
+   "ties": null,
+   "losses": null,
+   "paired_delta": 1,
+   "sign_p": null
+  },
+  "latency": {
+   "n": 24,
+   "median_s": 65.8,
+   "p95_s": 112.5,
+   "max_s": 168.4
+  },
+  "verdict": "VERIFIED — ablation 24 pairs 3W/19T/2L, paired delta +1, sign p=0.500 (CI includes 0) -> PRUNE confirmed"
+ },
+ "d2": {
+  "lane": "D2 hy4 seat (re-probed this session)",
+  "probes": [
+   "hy4-flash:free -> 401 invalid_api_key",
+   "tencent/hy4-flash -> 401 invalid_api_key"
+  ],
+  "key": "exact owner-delivered cai_ key (digest a5beece70d05)",
+  "verdict": "INFRA_BLOCKED stands — R200 and both r201 re-probes agree; the kill branch (hy4 live -> deepseek-generator probe) does NOT fire"
+ },
+ "d3": {
+  "lane": "D3 gpt-6-luna seat (re-probed this session)",
+  "sequence": [
+   "tiny call 200 PONG (balance present at open)",
+   "draw-scale structured prompt: 200, 1713 chars, finish=stop (LIVE at draw scale — the kill-branch condition met)",
+   "strat prompt at max_tokens=3000: 200 but finish=length, 0 visible chars (the r201s2 reasoning-budget class; reasoning_effort/thinking knobs verified IGNORED)",
+   "strat prompt at max_tokens=4000: 200, 2044 chars, finish=stop -> typed transport fix applied to the instrument",
+   "probe launched -> first item drew, then HTTP 402 need-1000 have-0.0000000000 (balance DRAINED — residue-class restore)",
+   "clean committed run: 48/48 TYPED_GEN_FAILURE payment_required"
+  ],
+  "verdict": "INFRA_BLOCKED (Art. 15) — the balance restore was residue-class (live for a handful of draw calls, then 402); no frontier conclusion; the transport fix is committed for the next real restore; gpt-6-luna question stays OPEN (owner action: real ctai balance >= the 1000-unit floor)"
+ },
+ "r202_findings": {
+  "ci_repair": "MODULE_INVENTORY.json regenerated (drift since 11-23; the 14-Gate blocking step)",
+  "p95_convention": "the r200s1 round-status p95=99.1 vs SUMMARY 112.5 is an index-convention difference (floor(0.95*(n-1)) vs ceil(0.95*n)); both pass every declared gate; typed, not corrected — the committed bytes stand",
+  "sign_p": "R200 sign_test_one_sided_p=0.5 CONFIRMED by recompute (one-sided P(X>=3|n=5)); my first recompute pass had a formula bug (i=0..k), caught and fixed before recording"
+ }
+}

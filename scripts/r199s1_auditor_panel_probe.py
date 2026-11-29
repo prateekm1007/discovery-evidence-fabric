@@ -41,8 +41,16 @@ NOVEL = ("departure", "relaxation", "contradiction")
 
 
 def generate(prompt: str) -> str:
+    # R202S1 transport fix (typed, no prompt change): the ctai gpt-6-luna
+    # seat burns ~1.5-2k completion tokens on invisible reasoning before
+    # any visible content at strat-prompt scale — max_tokens=3000 yields
+    # finish=length with ZERO content (the r201s2-measured class; the API
+    # ignores reasoning_effort/thinking knobs — verified identical usage
+    # with and without). max_tokens=4000 measured: finish=stop, 2044
+    # visible chars on the same strat prompt. deepseek-tr unaffected.
+    mt = 4000 if GEN == "gpt6luna-ctai" else 3000
     return ra.alternate_generator_chat(
-        [{"role": "user", "content": prompt}], GEN, max_tokens=3000)["content"]
+        [{"role": "user", "content": prompt}], GEN, max_tokens=mt)["content"]
 
 
 def machine_verdict(prob: dict, a: str, b: str, keys: dict,

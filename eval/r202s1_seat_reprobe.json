@@ -1,0 +1,86 @@
+{
+ "record": "R202S1_SEAT_REPROBE/1.0.0",
+ "probed_at": "2026-11-29T09:42:23Z",
+ "probes": {
+  "hy4-centai[hy4-flash:free]": {
+   "status": 401,
+   "ok": false,
+   "latency_s": 0.2,
+   "detail": "{\"error\":{\"code\":\"invalid_api_key\",\"message\":\"Invalid API key. Check the key or create a new one in the dashboard.\",\"param\":null,\"type\":\"authentication_error\"}}\n",
+   "key_digest": "a5beece70d05"
+  },
+  "hy4-centai[tencent/hy4-flash]": {
+   "status": 401,
+   "ok": false,
+   "latency_s": 0.1,
+   "detail": "{\"error\":{\"code\":\"invalid_api_key\",\"message\":\"Invalid API key. Check the key or create a new one in the dashboard.\",\"param\":null,\"type\":\"authentication_error\"}}\n",
+   "key_digest": "a5beece70d05"
+  },
+  "gpt6luna-ctai[tiny]": {
+   "status": 200,
+   "ok": true,
+   "latency_s": 3.8,
+   "content_chars": 4,
+   "key_digest": "3779a467bb9a"
+  },
+  "gpt6luna-ctai[draw-scale]": {
+   "status": 200,
+   "ok": true,
+   "latency_s": 12.7,
+   "content_chars": 0,
+   "key_digest": "3779a467bb9a"
+  },
+  "agnes[Y]": {
+   "status": 200,
+   "ok": true,
+   "latency_s": 0.8,
+   "content_chars": 31,
+   "key_digest": "d0c666a3842f"
+  },
+  "deepseek-tr[free]": {
+   "status": 200,
+   "ok": true,
+   "latency_s": 2.6,
+   "content_chars": 0,
+   "key_digest": "c148574f6215"
+  },
+  "gpt6luna-ctai[draw-scale-structured]": {
+   "status": 200,
+   "ok": true,
+   "max_tokens": 3000,
+   "prompt_tokens": 163,
+   "completion_tokens": 2890,
+   "content_chars": 1713,
+   "finish_reason": "stop",
+   "note": "structured 163-token prompt: full mechanism answer"
+  },
+  "gpt6luna-ctai[strat-prompt mt3000]": {
+   "status": 200,
+   "ok": false,
+   "finish_reason": "length",
+   "content_chars": 0,
+   "completion_tokens": 1200,
+   "note": "the r201s2 reasoning-budget class: strat prompts burn >3000 tokens invisibly; reasoning_effort/thinking knobs VERIFIED IGNORED (identical usage with and without)"
+  },
+  "gpt6luna-ctai[strat-prompt mt4000]": {
+   "status": 200,
+   "ok": true,
+   "finish_reason": "stop",
+   "content_chars": 2044,
+   "completion_tokens": 3514,
+   "note": "max_tokens=4000 completes strat prompts — the typed transport fix (no prompt change)"
+  },
+  "gpt6luna-ctai[after-probe]": {
+   "status": 402,
+   "ok": false,
+   "detail": "Insufficient balance: need 1000, have 0.0000000000",
+   "note": "the balance DRAINED during the verification calls + the first probe attempt (a handful of draw-scale calls); the restore was again residue-class, not the 1000-unit floor; the clean committed probe run records 48/48 TYPED_GEN_FAILURE payment_required"
+  }
+ },
+ "consequence": {
+  "D2": "INFRA_BLOCKED stands (401 on both id forms, exact owner key)",
+  "D3": "INFRA_BLOCKED — Art. 15. The balance restore was residue-class: verified live at draw scale (1713-2044 char answers, finish=stop) but drained within a handful of calls; the committed probe records 48/48 typed 402. The transport fix (ctai max_tokens 3000->4000) is typed and committed for the next real restore. No frontier conclusion; the gpt-6-luna question stays OPEN (owner action: a real ctai balance >= the 1000-unit floor, not residue).",
+  "machine_seat": "deepseek-tr free variant live (200)",
+  "agnes": "live (200)"
+ }
+}
