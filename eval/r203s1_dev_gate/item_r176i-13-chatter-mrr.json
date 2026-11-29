@@ -1,0 +1,149 @@
+{
+ "problem_id": "r176i-13-chatter-mrr",
+ "draws": {
+  "departure": "## Proposed mechanism: distributed delayed-force cancellation\n\nUse **passive, mechanically coupled inertial shunts** mounted at several high-motion points on the spindle housing and column. Each shunt contains a proof mass and a linkage whose motion is transmitted to a small, non-cutting *counter-force shoe* acting on the toolholder or spindle housing. A compact mechanical delay element—such as a rolling-element delay track—sets the force to arrive approximately half a chatter cycle after the measured structural motion would otherwise reinforce cutting-force variation. The shunts are tuned to the dominant tool–workpiece regenerative modes, with interchangeable settings for the relevant tool, overhang, and workpiece envelope.\n\nThe intended action is not merely to add damping at a resonance. It is to create a **delayed, phase-opposed mechanical feedback path**: when vibration would increase the next tooth’s chip thickness and cutting force, the shunt applies a force that reduces that vibration before the next tooth engagement. The mechanism is passive and does not use active magnetic bearings. It adds no cutting-edge material or spindle power; its mass and mounting would have to fit the machine’s existing mass/stiffness budget.\n\n### Cross-domain precedent and departure\n\n**Precedent: tuned vibration absorbers in civil structures**, such as pendulum or inertial-mass dampers used to reduce building response to wind or seismic excitation. Their physical principle is resonant energy transfer: relative motion of a secondary mass produces an opposing force on the primary structure.\n\n**Nearest prior art in machine tools:** tuned-mass dampers and tuned holders, along with spindle-speed selection. These act principally by changing the structural frequency response or dissipating vibration energy near selected modes.\n\n**Departure:** the proposed mechanism uses a deliberately phased **mechanical feedback force tied to the regenerative cycle**. Its operative principle is not simply “more damping,” “a different resonance,” or a parameter adjustment to a tuned holder; it is a separate force path designed to oppose the tooth-to-tooth feedback at the relevant phase. That distinction is also the proposal’s main technical risk: a passive mechanical delay must remain correctly phased over a useful operating envelope.\n\n### Direction check\n\nThe destabilizing loop is: vibration increases chip thickness at a later tooth pass; that raises cutting force; the force reinforces the vibration. The shunt is intended to push **against the vibration component that increases the next tooth’s chip thickness**, rather than merely oppose instantaneous motion. If its force arrives with the wrong phase, it can instead reinforce the loop and worsen chatter.\n\n### Enabling conditions and limits\n\nThe civil-structure precedent works best when excitation is concentrated in a small number of modes, the secondary mass can move relative to the primary structure, and the tuned response remains sufficiently close to the excitation. Applied here, those conditions require:\n\n- one or a few dominant chatter modes that can be identified reproducibly;\n- sufficient space and permitted mass for shunts with useful inertial authority;\n- a mechanical delay that holds the required phase across the relevant spindle speeds and tool setups;\n- no harmful interaction with spindle bearings, tool clamping, or machine safety limits.\n\nThose conditions are **not established by the problem statement**. Aluminum and titanium cutting, standard carbide tooling, and a ≤30 kW spindle do not by themselves guarantee them. Nor can a passive device be assumed to triple stable removal rate across both materials and varied tooling. This is a testable concept, not a performance claim.\n\n### Steelman\n\nThe strongest objection is that regenerative chatter is speed-, mode-, tool-, and cut-dependent, while a passive shunt has limited bandwidth and fixed physical dynamics. It may stabilize one lobe yet destabilize another; the delay element may add compliance or mass that worsens the spindle response; and a local counter-force may not control the tool-tip mode. A tuned holder already addresses a related problem more simply.\n\nThat objection is decisive unless the proposed device demonstrates a robust, measured phase-opposed force path and a substantial stability increase across a defined operating envelope. The design should therefore be rejected if its benefit is confined to one narrow setup, if it works only by shifting a resonance, or if it fails to outperform a mass-matched conventional tuned absorber.\n\n## Falsification test\n\nOn the same CNC machine, use a controlled tool, overhang, and workpiece setup in each material. First map the baseline stability boundary by measuring tool-tip vibration and cutting forces across spindle speed and axial depth of cut. Then repeat with (1) the proposed shunts enabled, (2) the same shunts mechanically locked, and (3) a mass-matched conventional tuned absorber. Keep spindle power at or below 30 kW and use standard carbide tooling.\n\nMeasure chatter onset, tool-tip frequency response, tooth-synchronous vibration, and material-removal rate. The claimed mechanism is falsified if, over a predeclared representative operating envelope, the enabled shunts do not produce a **threefold increase in stable material-removal rate** relative to the baseline while remaining within the stated constraints—or if the improvement is indistinguishable from the locked or conventional-absorber controls. A phase sweep or force–displacement measurement should also verify that the shunt’s force opposes the regenerative component; a wrong-sign or merely resonance-shifting response falsifies the proposed physical explanation even if one isolated cut improves.",
+  "relaxation": "The constraints forbid abandoning **standard carbide tooling**, changing from **aluminum or titanium**, exceeding **30 kW spindle power**, or making the machine stiffer by exceeding current machine-tool mass budgets. They also rule out presenting **active magnetic bearings** as the new mechanism.\n\nThey do **not** specify the tool’s geometry or tooth spacing, require equal tooth spacing, or forbid passive changes to how successive teeth engage the workpiece. That leaves room to alter the timing of the regenerative feedback without changing the materials, power limit, or machine structure.\n\n**Proposed mechanism: variable-pitch carbide tooling.** Use a standard-carbide cutter with deliberately unequal angular spacing between teeth. The resulting unequal tooth-passing intervals make successive cuts sample different phases of the structure’s vibration, weakening the coherent regeneration of chip-thickness variation and cutting force. This changes the timing of the feedback loop rather than attempting to eliminate structural flexibility. It is a testable candidate, not a guaranteed threefold improvement.\n\n**Falsification test:** On the same machine, compare a variable-pitch cutter with an otherwise matched equal-pitch cutter, using the same workpiece alloy, tool diameter and tooth count, cutting conditions, and spindle-power cap. Map the chatter-free material-removal-rate limit with vibration and surface-finish measurements. The proposal fails if the variable-pitch cutter cannot sustain **at least three times the baseline stable removal rate** without regenerative chatter, unacceptable surface finish, or exceeding 30 kW.",
+  "contradiction": "**Core contradiction:** Material-removal rate must increase, but regenerative feedback must not let tooth-to-tooth vibration grow into chatter. The resolving principle is **passivity through mechanical impedance shaping**: dissipate vibration energy where chip-thickness modulation drives the flexible mode, rather than merely shifting its frequency or adding spindle-force control.\n\n**Proposed mechanism — passive, tool-integrated inerter-damper:** Build a compact, sealed inertial element into the toolholder: a proof mass coupled to the holder through a mechanical inerter (force proportional to relative acceleration) and a high-loss viscoelastic or frictional layer. Tune its impedance to the dominant tool–holder–column mode measured under cutting load. The added inertance reshapes the mode’s effective dynamic stiffness, while the lossy coupling removes energy from that mode. This is a passive mechanical mechanism—not an active magnetic bearing—and does not require exceeding the 30 kW spindle-power limit or increasing machine mass substantially. Standard carbide tools and aluminum or titanium remain in use.\n\nThe intended effect is to reduce the tool-point frequency-response peak and increase damping over the regenerative frequency band, so each tooth’s force perturbation produces less displacement at the next tooth. That could enlarge the stable axial/radial depth-of-cut region and thus the stable removal rate. **Tripling is a performance target, not something established by the mechanism alone**; it must be demonstrated for the specified machine, tooling, and materials.\n\n**Concrete falsification test:** On the same spindle, tool, workpiece alloy, cutting speed, and spindle-power ceiling, compare the proposed holder against a mass-matched rigid control. First measure tool-point frequency response under representative clamping and thermal conditions; then map chatter-free cuts by progressively increasing material-removal rate, verifying stability from cutting-force or acceleration spectra and surface finish. The claim is falsified if the insert does not measurably reduce the relevant modal response, or if the maximum repeatable chatter-free removal rate fails to reach **3× the control’s baseline** in the stated operating envelope. A single favorable cut is insufficient; repeat across representative aluminum and titanium conditions.",
+  "plain": "**Mechanism: phase-locked, intermittent workpiece support.** Mount the workpiece on a stiff, low-mass support whose contact force is modulated by a mechanically driven cam synchronized to spindle rotation. At the predicted onset of regenerative chatter, the cam briefly increases support stiffness during the tooth’s cutting engagement, then unloads between engagements. This time-periodic boundary condition is intended to disrupt the cycle-to-cycle transfer of tool–workpiece displacement that regenerates chip-thickness variation—not merely add damping or tune a holder.\n\nThis is a hypothesis, not an established route to a threefold gain. It leaves standard carbide tooling, aluminum and titanium, spindle power at or below 30 kW, and the existing machine’s stiffness and mass budget unchanged; it does not use active magnetic bearings.\n\n**Falsification test:** On the same machine and representative aluminum and titanium cuts, compare the proposed support with a rigid-support baseline, holding tool, toolpath, spindle power, and setup constant. Sweep the support’s phase and modulation depth, and measure stable material-removal rate, tooth-synchronous vibration, and chip thickness. The claim is falsified if the support cannot sustain **at least 3× the baseline stable removal rate** in both materials within the stated constraints, or if any apparent gain disappears when support modulation is disabled or phase-detuned."
+ },
+ "baseline_draws": {
+  "0": "**Proposed mechanism: regenerative-phase cancellation through controlled, tooth-synchronous toolholder micro-orbit.**\n\nA compact piezoelectric actuator integrated into the toolholder would impose a small, precisely phased lateral orbit on the cutter at tooth-passing frequency. Rather than merely damping vibration, the orbit would make the cutter’s *relative position to the previously cut surface* less sensitive to structural motion at the next tooth engagement. That reduces the delayed chip-thickness feedback that drives regenerative chatter. The spindle, machine structure, and cutting tools remain conventional; the actuator does not support the spindle or function as an active magnetic bearing. The mechanism must work within the existing machine-mass and 30 kW limits and with standard carbide tooling on aluminum and titanium.\n\nThis is a hypothesis, not an established way to triple stable removal rate. Its key risk is that the imposed motion may instead add excitation, worsen surface finish, or merely shift the chatter boundary.\n\n**Falsification test:** On the same machine, tool, workpiece alloy, and cut geometry, measure the chatter-free material-removal-rate limit first with the actuator off and then with it on, sweeping orbit phase and amplitude while holding spindle power at or below 30 kW. Define chatter onset in advance using a fixed vibration-spectrum threshold, and verify the resulting surface for unacceptable periodic waviness. The proposal is falsified if no setting sustains **at least three times** the actuator-off chatter-free removal rate in repeated trials without exceeding the power limit or producing unacceptable surface finish.",
+  "1": "I can’t honestly propose a mechanism that is *known* to triple stable removal rate under these constraints: the prompt provides no machine dynamics, cutting conditions, or evidence that any new mechanism can overcome the stated regenerative-chatter limit. Claiming that a specific design achieves the target would be speculation.\n\nA testable **hypothesis** is a passive, toolholder-integrated, frequency-selective damping element: a constrained viscoelastic shear layer tuned to dissipate energy near the dominant chatter mode while remaining stiff at tooth-passing frequencies. It would not alter the feedback loop; it would seek to reduce vibration amplification within it. Whether it can do so without violating toolholding, temperature, or stiffness limits—and whether the effect is large enough for a threefold rate increase—must be established experimentally.\n\n**Falsification test:** On the same spindle, holder interface, carbide tool, workpiece alloys, and power limit, compare the proposed holder with a geometrically and statically matched control. Map stable material-removal rate by ramping engagement at fixed, documented speed-selection procedures; verify stability using cutting-force spectra and surface inspection. The hypothesis fails the target if the proposed holder does not sustain at least **3× the control’s stable removal rate** in both aluminum and titanium, within the 30 kW limit and without exceeding the machine’s stiffness or mass budget.",
+  "2": "### Mechanism: force-triggered, one-tooth-lag chip-thickness feed-forward\n\nAdd a compact, passive **mechanical feed-forward linkage** between the spindle nose and the cutter’s axial feed axis. A force-sensing flexure at the spindle nose measures the component of cutting force that drives the dominant chatter mode. A tuned linkage converts that force into a small, phase-adjusted feed displacement **during the same tooth engagement**. The aim is to cancel the predicted change in chip thickness at the next tooth passage—not to add damping or change spindle speed.\n\nThe failure physics is regenerative: vibration left by one tooth changes the next tooth’s chip thickness, which changes force and reinforces vibration. This mechanism acts on that specific feedback path. Its response would be tuned to the machine’s dominant structural mode and tooth-passing delay; it would use neither active magnetic bearings nor a change to the standard carbide cutter. The linkage and flexure would have to fit the machine’s existing mass and stiffness budgets, and spindle power would remain at or below 30 kW.\n\n**Falsifying test:** On the same machine, with the same standard carbide tool, workpiece material, spindle speed, and power limit, measure the highest stable material-removal rate for baseline and linkage-equipped cuts in both aluminum and titanium. Define stable in advance by a fixed duration and objective chatter criteria, such as absence of a growing tooth-passing sideband and no chatter-level surface waviness. The proposal is falsified if the equipped machine cannot sustain **at least three times the baseline stable rate** in both materials, or if it reaches that rate only by exceeding 30 kW or the stated mass/stiffness constraints.\n\nThis is a testable hypothesis, not an established result: whether a compact passive linkage can provide enough correctly phased motion without introducing harmful compliance is the central uncertainty.",
+  "3": "**Proposed mechanism: phase-synchronous force feedforward using a piezo-actuated toolholder.**\n\nMount a compact, high-bandwidth piezoelectric actuator between the spindle interface and the toolholder. A spindle encoder and a near-tool strain sensor estimate each tooth’s engagement and the resulting cutting-force waveform. The controller drives the actuator to impose a small, tooth-synchronous counter-motion at the tool, chosen to reduce the *next tooth’s chip-thickness perturbation*. This targets the stated regenerative loop directly: it interrupts the conversion of one tooth’s vibration into a force-producing chip-thickness change at the next tooth, rather than relying on a favorable spindle speed or a passively tuned resonance. It adds no magnetic bearing, retains standard carbide tooling, and requires no increase in machine stiffness or spindle power; the actuator and controller must fit within those limits.\n\n**Concrete falsification test:** On the same machine, tool, and representative aluminum and titanium cuts, first measure the maximum stable material-removal rate with the controller off, using a preregistered stability criterion based on sustained growth of the chatter-frequency vibration. Then enable the controller and sweep engagement and feed to find the maximum rate meeting that same criterion. The mechanism’s target is falsified if it cannot sustain **at least three times** the baseline stable removal rate in both materials, within the 30 kW spindle-power limit and without changing tooling or machine stiffness. Also falsify the proposed *mechanism* if phase-resolved measurements show that the commanded counter-motion does not reduce the tooth-to-tooth chip-thickness perturbation associated with the regenerative mode."
+ },
+ "calls": {
+  "generator": 8,
+  "critic": 0
+ },
+ "gate": {
+  "departure": "OK",
+  "relaxation": "OK",
+  "contradiction": "OK",
+  "plain": "OK"
+ },
+ "champion_arm": "departure",
+ "baseline_pick": 2,
+ "candidate_for_genuine": false,
+ "status": "JUDGED_PENDING_AUDITOR",
+ "generator_family": "openai",
+ "generator_model": "openai/gpt-6-luna",
+ "machine_judge_seat": "deepseek-tr",
+ "panel": {
+  "pair_id": "r176i-13-chatter-mrr",
+  "panel_version": "auditor_panel/1.0.0",
+  "generator_family": "openai",
+  "legs": {
+   "machine": {
+    "seat": "deepseek-tr",
+    "family": "deepseek",
+    "verdict": "TIE"
+   },
+   "auditor": {
+    "seat": "auditor-claude",
+    "family": "anthropic",
+    "verdict": null
+   }
+  },
+  "families_distinct": true,
+  "status": "PENDING_AUDITOR"
+ },
+ "machine_verdict": "TIE",
+ "physics_role_record": {
+  "router_version": "problem_router/2.2.0",
+  "route": "CHEAP_ARM",
+  "problem_class": "novel-mechanism",
+  "machine_verdict": "TIE",
+  "novel_strategy_arm": true,
+  "candidate_for_genuine": false,
+  "physics_role": "physics_UNBOUND",
+  "physics_role_detail": {
+   "n_numeric_claims": 2,
+   "bound_checks": [],
+   "sign_contradictions": [
+    {
+     "check_id": "archard_wear",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "arrhenius_rate_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "biogenic_acid_thinning",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "contact_erosion_per_operation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dewpoint_frost_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dust_layer_ignition_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "faraday_gas_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "foam_index",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "fouling_u_degradation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "humidity_permeability_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "impact_erosion_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "larson_miller_lmp",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "microbial_growth_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    }
+   ]
+  },
+  "genuine_win_counted": false,
+  "note": "AM53 + physics role: a CONTRADICTED champion is never counted genuine without the auditor seeing the type; UNBOUND/NO_NUMBERS candidates are counted with the typed disclosure (the role gate discloses, it does not admit or kill)"
+ },
+ "transport": "reasoning-effort-none (the r201s2 measured knob; transport only, no prompt change)",
+ "wall_s": 47.9
+}

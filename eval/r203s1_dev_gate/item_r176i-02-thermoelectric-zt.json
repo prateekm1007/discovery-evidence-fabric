@@ -1,0 +1,144 @@
+{
+ "problem_id": "r176i-02-thermoelectric-zt",
+ "status": "JUDGED_PENDING_AUDITOR",
+ "generator_family": "openai",
+ "generator_model": "openai/gpt-6-luna",
+ "machine_judge_seat": "deepseek-tr",
+ "draws": {
+  "departure": "## Proposed mechanism: a ferroelectric-field-effect thermoelectric\n\nUse a **solid-state, electrically continuous but thermally segmented** Bi₂Te₃-family leg. Divide it into short, repeated cells separated by thin, switchable ferroelectric gates. The gates would be oriented so their polarization creates a transverse electric field in each cell.\n\nThe proposed transport principle is **field-controlled energy filtering**: the polarization field preferentially scatters or depletes low-energy carriers while allowing carriers above a chosen energy threshold to conduct. This aims to increase the Seebeck coefficient without proportionally reducing electrical conductivity. Meanwhile, the thin internal boundaries interrupt phonon transport, lowering lattice thermal conductivity. The target is not simply “more interfaces,” but a combination of **polarization-controlled electronic energy selection and phonon-boundary scattering**.\n\nThis is a hypothesis, not an established route to \\(ZT\\ge2\\). Reaching that value in a durable module is a demanding materials and device-development target.\n\n### Cross-domain precedent and departure\n\n**Precedent:** ferroelectric-gated field-effect transistors, where switchable polarization changes carrier density and potential barriers in a neighboring semiconductor through electrostatic coupling.\n\n**Physical principle:** polarization-bound charge produces an electric field that reshapes an electronic energy landscape.\n\n**Nearest prior art in thermoelectrics:** nanostructuring and energy filtering—especially barriers or interfaces intended to scatter low-energy carriers while retaining higher-energy carriers, often alongside phonon scattering.\n\n**Departure:** the proposed mechanism uses **switchable polarization-field coupling** to create and tune the electronic filter, rather than relying on a fixed barrier’s composition, band offset, or geometry. The departure is a different coupling mechanism, not merely a different dopant concentration or interface thickness. Ferroelectric gating itself is known; its use here as a stable, internal thermoelectric energy filter is the proposed extension.\n\n### Direction check\n\nThe failure’s driving gradient is the Wiedemann–Franz-linked electronic heat current: increasing electronic conduction also tends to increase electronic thermal conduction.\n\nThe polarization field is intended to push in a different direction: selectively suppress low-energy carrier contributions to charge and heat transport so that the Seebeck response rises relative to electrical conductivity. Phonon-blocking cell boundaries separately push down lattice heat conduction. This does **not** evade the Wiedemann–Franz relation for the remaining carriers; it would have to improve the relevant transport integrals enough to overcome that limitation.\n\n### Enabling conditions to verify\n\nThe precedent only helps if all of the following hold in the actual device:\n\n- **Temperature:** the ferroelectric retains useful polarization and gating strength throughout operation, including at the module’s hot-side temperature of up to 250 °C.\n- **Field penetration:** polarization charge is not screened so strongly by the degenerate thermoelectric that it fails to create a meaningful barrier in the conducting region.\n- **Electronic selectivity:** the field filters carrier energies without reducing electrical conductivity enough to erase the Seebeck gain or causing excessive contact resistance.\n- **Phonon suppression:** cell boundaries reduce lattice thermal conductivity without introducing defects that degrade carrier mobility.\n- **Stability:** polarization, interfaces, composition, and contacts remain stable for at least 5,000 hours under thermal gradients and cycling.\n- **Module relevance:** the measured gain survives realistic leg geometry, contacts, and parasitic heat paths—not just a thin-film or single-cell measurement.\n\nA failure of any of these conditions means the transistor precedent does not transfer to this thermoelectric envelope.\n\n### Steelman\n\n**Strongest counter:** in heavily doped Bi₂Te₃, mobile carriers screen ferroelectric fields over very short distances. Any useful barrier may therefore be confined to a tiny region, while repeated barriers reduce conductivity, add contact resistance, and create instability. Moreover, increasing Seebeck through energy filtering can simply trade away power factor, and additional interfaces may not lower total thermal conductivity enough to reach \\(ZT\\ge2\\).\n\n**Answer:** that is the central risk, not a minor implementation detail. The proposal is viable only if polarization produces a measurable, reversible change in carrier-energy selectivity and improves *measured* \\(S^2\\sigma/\\kappa\\) after accounting for interfaces and contacts. A large Seebeck change by itself is not evidence of success. The test below is designed to reject the idea if screening or conductivity loss defeats it.\n\n## Falsification test\n\nFabricate matched Bi₂Te₃-family thermoelectric legs with identical geometry, composition, contacts, and cell-boundary structure:\n\n1. **Active sample:** ferroelectric gates whose polarization can be set in either direction.\n2. **Controls:** a non-ferroelectric dielectric with matched geometry, and the active sample with polarization deliberately depolarized.\n\nMeasure, as a function of temperature and polarization state:\n\n- Seebeck coefficient \\(S\\), electrical conductivity \\(\\sigma\\), and total thermal conductivity \\(\\kappa\\);\n- carrier-density or energy-filtering signatures, using suitable Hall and temperature-dependent transport measurements;\n- the resulting \\(ZT=S^2\\sigma T/\\kappa\\), with contact and parasitic contributions independently assessed.\n\nThen operate the active device under a representative thermal gradient, with the hot side no higher than 250 °C, for 5,000 hours and repeat the measurements.\n\n**Falsify the mechanism** if polarization reversal does not produce a reproducible, reversible transport change beyond the controls; if the change fails to improve net \\(ZT\\); if the verified peak \\(ZT\\) remains below 2; or if polarization or transport performance degrades during the 5,000-hour test. A \\(ZT\\ge2\\) result would still require independent replication and module-level validation before claiming the constraint is met.",
+  "relaxation": "**What the constraints forbid**\n\n- Moving parts, working fluids, and Stirling-cycle operation.\n- Hot-side temperatures above 250 °C.\n- A mechanism whose only novelty is contact or interface engineering.\n- Failure to retain the claimed performance for at least 5,000 hours.\n\n**What they do not forbid**\n\nThey do not require a homogeneous, single-phase crystal; specify a particular microstructure or carrier-scattering mechanism; or prohibit internal barriers, inclusions, or other bulk features. Nor do they guarantee that any proposed mechanism can achieve the target.\n\n**Proposed mechanism: bulk energy filtering**\n\nUse a solid-state, compositionally graded Bi₂Te₃-based thermoelectric leg containing a dense distribution of *bulk* potential barriers. Design the barriers to preferentially scatter low-energy charge carriers while allowing higher-energy carriers to conduct. This could raise the average carrier energy and Seebeck coefficient, potentially improving the power factor. If the barriers and associated structure also scatter phonons more strongly than charge carriers, they could reduce lattice thermal conductivity without a comparable loss of electrical conductivity.\n\nThis is a **hypothesis**, not an established route to ZT ≥ 2. Energy filtering can also reduce electrical conductivity, and a measured gain in Seebeck coefficient alone would not establish a net ZT improvement. The target must be demonstrated in the complete material—not inferred from a mechanism or from interface-only changes.\n\n**Concrete falsification test**\n\nFabricate matched Bi₂Te₃-based legs with and without the proposed *bulk* barrier structure. Measure Seebeck coefficient, electrical conductivity, and total thermal conductivity on the same material over the intended room-temperature-difference operating range, and calculate \\(ZT=S^2\\sigma T/\\kappa\\). Then operate the candidate leg under the specified thermal conditions for 5,000 hours and repeat the measurements.\n\nThe proposal is falsified if the candidate does not reach **ZT ≥ 2** in the relevant operating range, if that value depends only on contact/interface changes, or if it falls below the target after 5,000 hours.",
+  "contradiction": "## Core contradiction\n\n- **Must increase:** the electronic contribution to electrical conductivity, so charge crosses the module efficiently.\n- **Must not increase:** the associated electronic heat current—and total thermal conductivity—because Wiedemann–Franz coupling makes those rise together in an ordinary conducting phase.\n\nA design that merely lowers lattice thermal conductivity while leaving that coupling intact is a trade-off, not a resolution.\n\n## Proposed mechanism: selective energy filtering by a stable internal electronic barrier\n\nCreate a **bulk, periodically repeated heterostructure** in the Bi₂Te₃ legs: conducting Bi₂Te₃ channels separated by thin, coherent barriers whose band offsets transmit carriers in a selected energy window. The intended mechanism is **energy-selective transport**: carriers near the useful part of the distribution carry charge, while carriers that contribute disproportionately to heat flow are reflected. The barriers must be internal to the material—not just contact or interface engineering—and must preserve high enough carrier transmission that electrical conductivity does not collapse.\n\nThe resolving physical principle is **energy-dependent carrier transmission** (energy filtering), which can change the electronic transport distribution rather than simply changing its overall magnitude. In principle this can raise the power factor while reducing electronic heat conduction relative to charge conduction, increasing the electronic Lorenz number’s departure from the ordinary Wiedemann–Franz value. Coherent interfaces might also scatter phonons, but that is supplementary; it is not the proposed resolution of the electronic contradiction.\n\nThis is a **testable hypothesis, not an established route to ZT ≥ 2**. In particular, filtering often costs conductivity, and a bulk structure that retains the required band alignment and low defect density for 5,000 hours below 250 °C is a substantial materials challenge. A specific barrier composition and demonstrated stability would be needed before claiming the target is feasible.\n\n## Concrete falsification test\n\nFabricate matched Bi₂Te₃ legs with and without the proposed internal barriers, then measure, over the intended temperature range:\n\n1. electrical conductivity, Seebeck coefficient, and **electronic** thermal conductivity, separating the latter from the lattice contribution;\n2. the energy dependence of carrier transmission, using an independent band- or transport-spectroscopy method; and\n3. full module ZT and output under the specified hot-side limit, initially and after **5,000 hours** of thermal cycling/operation.\n\nThe mechanism is falsified for this application if the barriers do not produce the predicted energy-selective transmission and a reproducible reduction in electronic heat conduction relative to electrical conduction—or if obtaining that reduction suppresses conductivity enough that measured **ZT remains below 2**. Any apparent gain that disappears during the 5,000-hour test also fails the stated constraint.",
+  "plain": "### Proposed mechanism: an electrically connected, phonon-blocking nanolaminate\n\nInsert periodic, 2–5 nm sheets of **electrically insulating, thermally resistive material**—for example, a suitably stable oxide—inside the Bi₂Te₃ legs. Choose the sheet spacing below the dominant phonon mean free path but keep the Bi₂Te₃ layers continuous and the sheets thin enough for electrons to cross by coherent tunnelling or thermionic transmission.\n\nThe intended mechanism is **selective phonon reflection**: the internal barriers repeatedly scatter or reflect heat-carrying phonons, reducing lattice thermal conductivity, while electronic states transmit across the barriers sufficiently well to retain electrical conductivity and the Seebeck coefficient. This is a bulk transport architecture, not merely contact engineering. It avoids moving parts and working fluids, and could operate with a hot side at or below 250 °C.\n\nFor \\(ZT=S^2\\sigma T/(\\kappa_e+\\kappa_{\\rm lattice})\\), the proposal succeeds only if it suppresses \\(\\kappa_{\\rm lattice}\\) substantially without reducing the power factor \\(S^2\\sigma\\) enough to offset that gain. The Wiedemann–Franz contribution \\(\\kappa_e\\) remains; the mechanism does not claim to evade it.\n\n### Falsifiable test\n\nFabricate nanolaminated and composition-matched unlaminated Bi₂Te₃ specimens, then measure \\(S\\), \\(\\sigma\\), and total thermal conductivity on the same specimens from room temperature through the intended operating range. **Falsify the mechanism** if the nanolaminate does not produce a reproducible, independently measured \\(ZT\\ge2\\), or if any apparent gain disappears after accounting for the electronic thermal conductivity and measurement uncertainty. Subject qualifying specimens to 5,000 hours of operation with the hot side at 250 °C or below and repeat the measurements; failure to retain \\(ZT\\ge2\\) falsifies the durability claim."
+ },
+ "baseline_draws": {
+  "0": "**Proposed mechanism: energy-selective electronic transport through a stable, phase-separated Bi₂Te₃ superlattice.**\n\nConstruct each leg from alternating p- or n-type Bi₂Te₃-based layers containing a dense, periodic array of embedded insulating barriers. The barriers are designed to transmit carriers only within a narrow energy window around the Fermi level, while reflecting other carriers. This energy filtering could raise the Seebeck coefficient without proportionally reducing electrical conductivity. The insulating layers and their internal boundaries would also scatter phonons, lowering lattice thermal conductivity. The intended decoupling is therefore not a violation of Wiedemann–Franz within a homogeneous phase: it changes the energy distribution of the carriers that cross the composite and separately suppresses phonon heat flow.\n\nThis is a **proposal, not an established route to ZT ≥ 2**. The barriers and interfaces must be intrinsic to the repeating bulk architecture—not merely improved external contacts—and remain chemically and structurally stable during operation at a hot-side temperature no greater than 250 °C. The measured ZT must be calculated from the same specimen’s Seebeck coefficient, electrical conductivity, and total thermal conductivity; a higher Seebeck coefficient alone is insufficient.\n\n**Concrete falsification test:** Fabricate the proposed superlattice and a composition-matched, non-layered control. Measure all three transport properties and calculate ZT at the specified temperature difference; then age the superlattice for 5,000 hours with its hot side at 250 °C and repeat the measurements. The mechanism fails the stated target if the superlattice does not reach **ZT ≥ 2** initially, falls below it after aging, or shows no reproducible ZT gain over the control attributable to energy filtering and reduced lattice thermal conductivity.",
+  "1": "**Mechanism: an electrically continuous, thermally interrupting nanolaminate within each Bi₂Te₃ leg.** Form a coherent, periodic stack of heavily doped Bi₂Te₃ conducting sheets separated by atomically thin, electrically insulating van der Waals layers. Choose the layer chemistry and orientation so that the sheets preserve in-plane charge transport, while the repeated interfaces strongly scatter heat-carrying phonons. This is a bulk transport architecture—not merely contact or electrode engineering: it aims to lower lattice thermal conductivity without relying on a Wiedemann–Franz violation for the electronic contribution. The material remains solid-state, with no moving parts or working fluid, and is intended to operate with a hot side at or below 250 °C.\n\nThe claim is conditional, not established: the stack must retain high electrical conductivity and power factor while reducing total thermal conductivity enough that measured \\(ZT=S^2\\sigma T/\\kappa\\) reaches at least 2 at the intended operating temperature. Long-term stability is a central risk; interlayer diffusion, oxidation, or structural relaxation could erase the transport contrast.\n\n**Concrete falsification test:** Fabricate the nanolaminate and a composition-matched, unlaminated Bi₂Te₃ control. Measure \\(S\\), \\(\\sigma\\), and \\(\\kappa\\) independently in the intended transport direction, calculate \\(ZT\\), then repeat after 5,000 hours of thermal aging with the hot side held at 250 °C and the specified operating temperature difference. The mechanism fails the target if the initial \\(ZT\\) is below 2, or if it falls below 2 after aging; it also fails as a *decoupling* mechanism if the reduction in \\(\\kappa\\) is offset by loss of power factor so that \\(ZT\\) does not reach 2.",
+  "2": "**Proposed mechanism: an electrically continuous, phonon-blocking nanocomposite.** Embed a dense array of ultrathin, electrically insulating layers with low-transmission interfaces into the Bi₂Te₃ legs, while keeping the Bi₂Te₃ itself as a continuous electrical path. The layers’ spacing and interface structure would be chosen to strongly scatter heat-carrying phonons across the relevant spectrum, reducing lattice thermal conductivity; they would not interrupt the carrier path. This targets the failure physics by separating *phonon* heat transport from electrical transport, rather than trying to evade the Wiedemann–Franz relation for electrons. The design would retain Bi₂Te₃ carrier concentration and mobility as far as possible, since loss of electrical conductivity or Seebeck coefficient could erase the thermal benefit.\n\nThis is a proposed mechanism, not a demonstrated route to the target: reaching \\(ZT\\ge2\\) requires the composite’s measured \\(\\alpha^2\\sigma T/\\kappa\\) to reach that value, and phonon scattering alone does not guarantee it. The material must remain solid-state and operate with a hot side no higher than 250 °C.\n\n**Concrete falsification test:** fabricate matched Bi₂Te₃ legs with and without the internal layers. Measure Seebeck coefficient, electrical conductivity, and total thermal conductivity on the same specimens, then calculate \\(ZT=\\alpha^2\\sigma T/\\kappa\\). Age the composite for 5,000 hours with its hot side held at 250 °C and a specified room-temperature cold side; repeat the measurements afterward. The proposal is falsified if the composite fails to reach \\(ZT\\ge2\\) initially, or if it falls below \\(ZT=2\\) after aging. A decrease in lattice thermal conductivity without the required \\(ZT\\), for example because electrical conductivity degrades, also falsifies the claimed capability.",
+  "3": "**Proposed mechanism: a stable, phase-separated electron–phonon transport network.** In a Bi₂Te₃-based solid, form a continuous, highly conducting crystalline network for charge transport and a separate, electrically insulating network of nanoscale domains that strongly scatters heat-carrying phonons. The intended decoupling is *selective*: electrons conduct mainly through the first network, while lattice heat is impeded mainly by the second. This goes beyond changing contacts; the proposed mechanism is bulk, phase-selective transport.\n\nThe design target is not merely low thermal conductivity: at the intended operating temperature and temperature difference, the measured power factor and total thermal conductivity must jointly give **ZT ≥ 2**, with electronic heat conduction included. It uses no moving parts or working fluid, and its hot side must remain at or below 250 °C.\n\n**Falsification test:** Fabricate the material and a composition-matched control lacking the insulating phonon-scattering domains. Measure Seebeck coefficient, electrical conductivity, and thermal conductivity on the same specimens over the intended operating range, then calculate ZT from those measurements. Age the candidate for 5,000 hours under representative thermal gradients with hot side ≤250 °C and repeat the measurements. The proposal is falsified if the candidate fails to reach ZT ≥ 2 initially, falls below it after aging, or shows no reproducible reduction in lattice thermal conductivity attributable to the proposed domains without a compensating loss of power factor."
+ },
+ "gate": {
+  "departure": "OK",
+  "relaxation": "OK",
+  "contradiction": "OK",
+  "plain": "OK"
+ },
+ "champion_arm": "departure",
+ "baseline_pick": 0,
+ "panel": {
+  "pair_id": "r176i-02-thermoelectric-zt",
+  "panel_version": "auditor_panel/1.0.0",
+  "generator_family": "openai",
+  "legs": {
+   "machine": {
+    "seat": "deepseek-tr",
+    "family": "deepseek",
+    "verdict": "TIE"
+   },
+   "auditor": {
+    "seat": "auditor-claude",
+    "family": "anthropic",
+    "verdict": null
+   }
+  },
+  "families_distinct": true,
+  "status": "PENDING_AUDITOR"
+ },
+ "machine_verdict": "TIE",
+ "candidate_for_genuine": false,
+ "calls": {
+  "generator": 16,
+  "critic": 0
+ },
+ "wall_s": 51.9,
+ "physics_role_record": {
+  "router_version": "problem_router/2.2.0",
+  "route": "CHEAP_ARM",
+  "problem_class": "novel-mechanism",
+  "machine_verdict": "TIE",
+  "novel_strategy_arm": true,
+  "candidate_for_genuine": false,
+  "physics_role": "physics_CONTRADICTED",
+  "physics_role_detail": {
+   "n_numeric_claims": 2,
+   "bound_checks": [
+    "arrhenius_rate_ratio",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "langelier_lsi",
+    "larson_miller_lmp",
+    "microbial_growth_rate"
+   ],
+   "sign_contradictions": [
+    {
+     "check_id": "archard_wear",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "biogenic_acid_thinning",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "contact_erosion_per_operation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dust_layer_ignition_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "faraday_gas_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "foam_index",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "fouling_u_degradation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "humidity_permeability_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "impact_erosion_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "langelier_lsi",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "microbial_growth_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    }
+   ]
+  },
+  "genuine_win_counted": false,
+  "note": "AM53 + physics role: a CONTRADICTED champion is never counted genuine without the auditor seeing the type; UNBOUND/NO_NUMBERS candidates are counted with the typed disclosure (the role gate discloses, it does not admit or kill)"
+ },
+ "transport": "reasoning-effort-none (the r201s2 measured knob; transport only, no prompt change)"
+}

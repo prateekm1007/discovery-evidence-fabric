@@ -1,0 +1,164 @@
+{
+ "problem_id": "r176i-11-wideband-antenna-match",
+ "draws": {
+  "departure": "## Departure contract\n\n### Cross-domain precedent\n\n**Nuclear magnetic resonance (NMR) dynamic nuclear polarization (DNP)** is a cross-domain precedent for overcoming a weak-coupling limitation without merely increasing the size of the system. Its physical principle is **energy transfer between different spin reservoirs through a driven, nonlinear coupling**: microwave excitation of electron spins transfers polarization to nuclear spins.\n\nThe analogy is limited but useful: instead of trying to broaden one passive resonator’s impedance match, couple the antenna to a second physical degree of freedom that can carry radiated power.\n\n### Nearest prior art in antennas\n\nThe nearest antenna-domain approaches are **multi-resonant radiators and matching networks**—including parasitic elements, coupled resonators, frequency-selective surfaces, and switched tuners. They create or select additional impedance resonances, but the antenna remains a passive electrically small radiator; they do not evade its size–bandwidth constraint. Active non-Foster matching is closer in intent, but violates the passive-radiating-path requirement and raises stability and noise issues.\n\n### Proposed departure: a driven, mechanically coupled radiating boundary\n\nUse a **passive, mechanically driven boundary** to convert incident RF energy into a traveling wave on an extended conductor, rather than storing it in a small antenna and matching network.\n\nA handset-scale, folded conductor is arranged as a **slow-wave transmission-line surface** with a piezoelectric or magnetostrictive boundary element. A low-power internal actuator drives a traveling modulation of the boundary impedance. The modulation couples an incident RF field into a guided mode on the conductor; the mode then radiates from a distributed aperture. The RF power path contains no amplifier: the actuator supplies mechanical control energy, not RF gain. The intended departure is **spatiotemporal mode conversion**—a driven coupling between the incident RF field and a propagating guided mode—not another static resonance or a retuned matching network.\n\nThis is a hypothesis, not a demonstrated way around Chu or Bode–Fano. Those bounds apply under specific assumptions about passive, linear, time-invariant matching and the radiating region. A driven, time-varying structure may fall outside those assumptions, but it must still satisfy energy conservation: any apparent bandwidth or efficiency gain must be accounted for by actuator power, modulation sidebands, losses, and the total radiating structure.\n\n### Direction check\n\nThe stated failure is driven by **low-frequency electrical smallness**: at 700 MHz, a handset-sized passive radiator has limited radiation resistance and stored reactive energy, making a broadband match difficult. The proposed mechanism pushes in a different direction by **transporting coupled energy along a distributed conductor and releasing it over an aperture**, rather than attempting to cancel the radiator’s reactive energy with a broader passive match.\n\nIt fails the direction check if measurements show that the actuator only shifts resonances, or if the radiated power still comes from a narrow, high-Q handset mode whose bandwidth is being disguised by modulation.\n\n### Enabling conditions and envelope\n\nThe DNP precedent requires a driven coupling, accessible modes, and sufficient energy transfer before relaxation or loss. The antenna analogue requires:\n\n- A realizable traveling boundary modulation across the operating band, not just at one tuned frequency.\n- Coupling strong enough to transfer RF energy into the guided mode within the available handset footprint.\n- Mechanical, dielectric, conductor, and actuator losses low enough to preserve **at least 40% total radiation efficiency at 700 MHz**.\n- Operation over **0.7–3.8 GHz** within the specified **50,000 mm³** volume.\n- A complete energy accounting, including actuator consumption and radiated sidebands; no hidden RF amplification.\n- Stability, acceptable handset exposure, and no unacceptable modulation emissions or interference.\n\nThe most doubtful conditions are low-band coupling and loss: the guided path cannot create wavelength-scale aperture out of nothing, and mechanical modulation may consume more power or add more loss than it recovers.\n\n### Steelman\n\n**Expert counter:** “This is just an active matching network in disguise. A time-varying boundary can exchange energy with the RF field, but it cannot evade fundamental antenna limits for free. If it appears to beat them, it will be using actuator power, radiating sidebands, enlarging the effective radiating volume, or hiding loss in a narrowband resonance. At 700 MHz, the handset remains electrically small.”\n\n**Answer:** That counter is correct unless the mechanism demonstrates otherwise. The proposal is only distinct if the measured improvement comes from **distributed mode conversion into a radiating mode**, with a closed RF-plus-control energy budget, rather than from effective negative resistance, resonance hopping, or extra radiating volume. It does not claim to defeat conservation laws; it tests whether a driven, non-time-invariant coupling offers a useful trade within the stated envelope.\n\n## Falsification test\n\nBuild a handset-scale prototype and a geometrically identical control with the actuator disabled. Measure, across **0.7–3.8 GHz**:\n\n1. Calibrated antenna-port reflection and total radiated efficiency in a reverberation chamber or anechoic range.\n2. Actuator electrical input power, RF input power, and radiated power, including modulation sidebands.\n3. Near-field or modal evidence that RF power enters the proposed traveling guided mode.\n4. Performance with the modulation phase and direction reversed, and with a static boundary configuration.\n\nThe mechanism is **falsified** if it cannot meet **≥40% total radiation efficiency at 700 MHz** and the required band coverage within the volume limit; if the improvement disappears when actuator power is included in the energy budget; or if it is explained entirely by ordinary resonance shifting, matching, or sideband-assisted gain rather than the claimed distributed mode conversion.",
+  "relaxation": "The constraints forbid an amplifier in the radiating path, antenna volume above \\(5\\times10^4\\ \\mathrm{mm^3}\\), efficiency below 40% at 700 MHz, and failure to cover 0.7–3.8 GHz. They also rule out frequency-selective surfaces and switched matching as the proposed *new* mechanism. They do **not** forbid passive mechanical motion, tunable materials, or changing the antenna’s boundary conditions.\n\nA plausible mechanism is a **passive, mechanically reconfigurable chassis-current path**: use a movable conductive bridge or sliding short to change which parts of the handset frame and ground plane carry RF current. At the low end, the bridge could make a longer chassis segment participate; at higher frequencies, another position could support shorter current paths. This changes the effective radiating structure rather than asking one fixed, electrically small radiator and its matching network to cover the entire band. It uses no amplifier and is not switched matching—the actuator changes the radiator’s geometry/current path. It is, however, a tunable antenna, so whether it counts as “cover” depends on whether retuning during operation is allowed; the prompt does not say.\n\nThis is a hypothesis, not a demonstrated way around the relevant bounds. Chu-type limits apply to a specified enclosing volume and operating frequency, while bandwidth, efficiency, and tuning state must be assessed together. Reconfiguration may trade continuous simultaneous bandwidth for sequential coverage, and actuator losses or handset loading may erase the benefit.\n\n**Falsification test:** Build a handset-scale prototype whose complete antenna and movable conductors fit within the stated volume. Measure calibrated total radiation efficiency and \\(S_{11}\\) in every required tuning state, using the same handset ground, enclosure, and representative user loading. The proposal fails if it cannot cover the specified band under the intended meaning of “cover,” if efficiency is below 40% at 700 MHz, or if the measured improvement disappears when actuator and conductor losses are included. In particular, if continuous coverage is required without retuning, this mechanism does not meet the requirement unless the measurements show that it does.",
+  "contradiction": "## Core contradiction\n\nAt 700 MHz, the antenna must become electrically large enough—in the relevant stored-energy sense—to support a broadband match, while its handset-scale volume must **not** increase. It must also remain passive and achieve at least 40% efficiency. Ordinary matching cannot remove this conflict: it can reshape impedance, but bandwidth recovery in a lossy network trades efficiency for match.\n\n## Important limit on the premise\n\nA passive mechanism cannot simply “beat the Chu/Bode–Fano limit.” Those bounds apply under specified assumptions about the radiator, enclosing volume, and matching network; they constrain bandwidth, stored energy, and achievable match. A proposal that claims to evade them without changing an assumption is not a physical resolution. Also, “10–15 dB across 0.7–3.8 GHz” is not a single well-defined bandwidth target: the acceptable match threshold, radiation efficiency definition, and whether coverage must be continuous all need specification.\n\n## Candidate mechanism: a mechanically reconfigurable, passive radiator\n\nUse a **passive, mechanically reconfigurable antenna** whose conductive geometry changes with frequency: for example, a low-loss conductor or contact structure that moves between a compact low-band current path and shorter high-band paths. A mechanical actuator may be controlled electronically, but it must not amplify RF or supply RF power to the radiating path. This is not a frequency-selective surface or a switched matching network; the intended mechanism is to change the radiator’s physical current distribution and effective electrical size.\n\nThe physical principle is **electromechanical geometric reconfiguration**: changing the radiator’s boundary conditions changes its resonant modes and stored-energy distribution, rather than recovering bandwidth by dissipative matching. This could relax the fixed-geometry bandwidth constraint **at each operating frequency**, but it does not establish simultaneous continuous matching over 0.7–3.8 GHz. Nor does it evade the bounds for any fixed configuration. Mechanical loss, contacts, actuation speed, reliability, and handset integration may make it impractical.\n\n## Falsifying test\n\nBuild the antenna within a measured volume of \\(5\\times10^4\\ \\mathrm{mm^3}\\), with the reconfiguration mechanism included. In a handset-representative fixture, measure calibrated \\(S_{11}\\), total radiation efficiency, and radiated patterns across 0.7–3.8 GHz, recording the geometry and actuator state at every frequency. Verify the actuator supplies no RF power and compare against the same radiator locked in a fixed geometry.\n\nThe proposed mechanism is falsified for the stated requirements if, in any required operating state or band, it fails the predeclared return-loss criterion or has efficiency below 40% at 700 MHz—or if its apparent improvement disappears when actuator and conductor losses are included. To claim **continuous simultaneous** coverage, it must meet the match criterion across the entire band in one fixed state; frequency-by-frequency mechanical retuning would not pass that stronger test.",
+  "plain": "No passive antenna mechanism can meet this target as stated. For a fixed handset-scale volume and a specified efficiency, causality imposes a bandwidth–matching bound; passive, lossless structures cannot evade it. Loss can make return loss look better, but the required ≥40% efficiency rules out using dissipation as the escape. Frequency-selective surfaces and switched matching are excluded, and neither changes the underlying passive bound.\n\n**Concrete falsification test:** Build the proposed antenna within the 50,000 mm³ volume and measure calibrated \\(S_{11}\\) and total radiation efficiency in a handset-equivalent fixture across 0.7–3.8 GHz. The claim is falsified if it fails either the stated return-loss target across the band or 40% efficiency at 700 MHz. But the problem gives no numerical return-loss target beyond asking to “beat” the 10–15 dB plateau, so that acceptance threshold must be specified before the test can establish success."
+ },
+ "baseline_draws": {
+  "0": "**No physically credible passive mechanism can meet this target as stated.**\n\nThe requested combination conflicts with the premise’s fundamental bound: for a fixed, electrically small radiator, passive matching cannot provide arbitrarily broad impedance bandwidth without paying in efficiency, size, or both. A handset-scale volume is not enough information to calculate a precise bound, but a proposed mechanism that claims to beat the applicable passive bound must identify which assumption behind that bound it changes. None is given here; frequency-selective surfaces and switched matching are explicitly excluded, and active gain is prohibited.\n\nA plausible proposal would therefore need to show, quantitatively, how it evades the bound—not merely how it improves matching at selected frequencies. **Concrete falsification test:** build the complete handset antenna within the stated volume, then measure calibrated input reflection and radiation efficiency continuously from 0.7 to 3.8 GHz in a defined handset phantom and orientation. The claim fails if any frequency in that band has efficiency below 40%, or if the measured match and efficiency do not jointly demonstrate performance beyond the applicable passive size–bandwidth bound. Without a specified return-loss target and test environment, the requested capability is not fully testable.",
+  "1": "No mechanism can meet that target as stated. It conflicts with the Chu–Bode–Fano bound: for a passive, linear antenna of fixed volume, bandwidth, matching, and radiation efficiency are constrained together. A frequency-selective surface or switched match can redistribute performance across frequency, but cannot evade the bound; added matching loss also works against the 40% efficiency requirement. A genuinely new passive mechanism would need to change a premise of the bound, not merely propose a different geometry or material.\n\nA concrete falsification test for any claimed mechanism is to measure **total efficiency and input reflection over 0.7–3.8 GHz** on the complete handset-scale antenna, with all tuning states and components included, and compare the measured impedance/efficiency bandwidth against the applicable Chu–Bode–Fano bound for its enclosing volume. The claim fails if it misses the specified coverage or 40% efficiency at 700 MHz; it also does not establish a bound-breaking mechanism if its apparent improvement is explained by switching, loss, or an omitted volume or energy source.",
+  "2": "No passive antenna mechanism can beat the Chu/Bode–Fano bound as stated. Those limits constrain the achievable match of a passive, causal radiator for a given enclosing volume; changing the radiator’s materials or geometry cannot evade them. A passive matching network can reshape the response, but cannot remove the underlying bandwidth–efficiency trade-off.\n\nThe requested target therefore cannot be proposed consistently with the stated physics and constraints. In particular, claiming full 0.7–3.8 GHz coverage in the specified handset-scale volume while maintaining at least 40% efficiency at 700 MHz and beating the passive bound would require either revising a constraint or demonstrating that the assumed bound does not apply to the defined antenna and measurement conditions.\n\n**Falsification test:** Build the proposed antenna within the 50,000 mm³ enclosing volume and measure calibrated complex input impedance and total radiated efficiency across 0.7–3.8 GHz in a controlled free-space setup. The claim is falsified if the measured impedance/efficiency response fails the applicable passive broadband bound when evaluated using the measured volume, or if efficiency falls below 40% at 700 MHz. A meaningful test must specify the return-loss threshold for “cover” and include losses and feed effects; “beats the floor” alone is not a measurable criterion.",
+  "3": "**No passive mechanism can satisfy the request as stated.** For a fixed, linear, time-invariant antenna confined to the specified volume, the Chu–Bode–Fano bounds constrain achievable impedance bandwidth and matching; a new material or geometry can improve the tradeoff, but cannot evade those bounds. Loss can make return loss look better, but conflicts with the ≥40% efficiency requirement. Frequency-selective surfaces and switched matching are excluded, and active or time-varying approaches would not meet the stated passive constraint.\n\n**Concrete falsification test:** Build the proposed handset-scale antenna, measure its calibrated \\(S_{11}\\) and radiation efficiency across 0.7–3.8 GHz in a representative handset chassis, and compare its measured bandwidth, size, and efficiency against the applicable passive bounds. A repeatable result that exceeds those bounds while maintaining ≥40% efficiency at 700 MHz—without switching, time variation, or active elements—would falsify this conclusion."
+ },
+ "calls": {
+  "generator": 8,
+  "critic": 0
+ },
+ "gate": {
+  "departure": "OK",
+  "relaxation": "OK",
+  "contradiction": "OK",
+  "plain": "OK"
+ },
+ "champion_arm": "departure",
+ "baseline_pick": 2,
+ "candidate_for_genuine": false,
+ "status": "JUDGED_PENDING_AUDITOR",
+ "generator_family": "openai",
+ "generator_model": "openai/gpt-6-luna",
+ "machine_judge_seat": "deepseek-tr",
+ "panel": {
+  "pair_id": "r176i-11-wideband-antenna-match",
+  "panel_version": "auditor_panel/1.0.0",
+  "generator_family": "openai",
+  "legs": {
+   "machine": {
+    "seat": "deepseek-tr",
+    "family": "deepseek",
+    "verdict": "TIE"
+   },
+   "auditor": {
+    "seat": "auditor-claude",
+    "family": "anthropic",
+    "verdict": null
+   }
+  },
+  "families_distinct": true,
+  "status": "PENDING_AUDITOR"
+ },
+ "machine_verdict": "TIE",
+ "physics_role_record": {
+  "router_version": "problem_router/2.2.0",
+  "route": "CHEAP_ARM",
+  "problem_class": "novel-mechanism",
+  "machine_verdict": "TIE",
+  "novel_strategy_arm": true,
+  "candidate_for_genuine": false,
+  "physics_role": "physics_CONTRADICTED",
+  "physics_role_detail": {
+   "n_numeric_claims": 7,
+   "bound_checks": [
+    "archard_wear",
+    "breakthrough_capacity",
+    "dewpoint_frost_margin",
+    "dust_layer_ignition_margin",
+    "humidity_permeability_ratio",
+    "microbial_growth_rate",
+    "npsh_margin",
+    "wagner_number"
+   ],
+   "sign_contradictions": [
+    {
+     "check_id": "archard_wear",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "arrhenius_rate_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "biogenic_acid_thinning",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "contact_erosion_per_operation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dewpoint_frost_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "dust_layer_ignition_margin",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "faraday_gas_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "foam_index",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "fouling_u_degradation",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "humidity_permeability_ratio",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "impact_erosion_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "larson_miller_lmp",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "microbial_growth_rate",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    },
+    {
+     "check_id": "wagner_number",
+     "claimed": "improves",
+     "computed": "worsens",
+     "verdict": "SIGN_CONTRADICTION"
+    }
+   ]
+  },
+  "genuine_win_counted": false,
+  "note": "AM53 + physics role: a CONTRADICTED champion is never counted genuine without the auditor seeing the type; UNBOUND/NO_NUMBERS candidates are counted with the typed disclosure (the role gate discloses, it does not admit or kill)"
+ },
+ "transport": "reasoning-effort-none (the r201s2 measured knob; transport only, no prompt change)",
+ "wall_s": 49.6
+}
