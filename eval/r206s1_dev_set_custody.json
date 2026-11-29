@@ -1,0 +1,18 @@
+{
+ "record": "R206S1_DEV_SET_CUSTODY/1.0.0",
+ "authority": "auditor R206 D1(b): materialize the 24-episode simglucose DEV set from the declared spec",
+ "declared_by_auditor": {
+  "sha256": "9bcf56156cce7289a29af51b4a1378306f110acf33ce267935b0f585ed6c2681",
+  "spec": "24 episodes = adolescent#001-008 x S1/S2/S3; S1=[[2,45],[8,70],[13,80]], S2=[[3,60],[9,50],[14,90]], S3=[[2,30],[7,90],[12,60],[18,40]]; seed=1000+index; horizon 24h; CGM 3-min; objective TIR(70-180)-0.5*hypo(<70)-0.25*hyper(>180)-2.0*severe_hypo(<54)"
+ },
+ "committed_by_coder": {
+  "path": "eval/r204_medical_device_dev_set.json",
+  "sha256": "65cf998784623c2c555c8cb96dab7df7b0773d2e4d270b54d43677940abf6648",
+  "n_episodes": 24,
+  "spec_faithful": true,
+  "byte_identical_to_auditor_file": false
+ },
+ "finding": "SHA_MISMATCH (Art. 1 exact-bytes): the auditor's authored file was never landed in any ref; the committed file is a spec-faithful reconstruction, NOT the auditor's bytes.",
+ "consequence": "D2 DEV gate HALTED fail-closed per the direction's kill condition; no score-4 claim from a dataset whose SHA does not match the declared one.",
+ "integrity": "no fabrication of the auditor's bytes claimed; no holdout plaintext; no key values"
+}

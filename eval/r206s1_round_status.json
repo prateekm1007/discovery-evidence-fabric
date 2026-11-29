@@ -1,0 +1,25 @@
+{
+ "record": "R206S1_ROUND_STATUS/1.0.0",
+ "authority": "auditor R206 D1-D4 (simglucose domain approved; stent redirect retracted)",
+ "d1_landing": {
+  "stent_lane": "tagged archive/stent-lent-r205 at queue tip before edit; module marked RETIRED in its docstring; no production import, no history rewrite",
+  "dev_set": {
+   "path": "eval/r204_medical_device_dev_set.json",
+   "sha256": "65cf998784623c2c555c8cb96dab7df7b0773d2e4d270b54d43677940abf6648",
+   "declared_by_auditor": "9bcf56156cce7289a29af51b4a1378306f110acf33ce267935b0f585ed6c2681",
+   "n_episodes": 24,
+   "spec_faithful": true,
+   "byte_identical": false,
+   "custody": "eval/r206s1_dev_set_custody.json"
+  },
+  "holdout_sha_only": "eval/r204_medical_device_holdout_set.sha256 = 327fda6243c163dd8d811848b030ede043d4c939d873ed7021c1ff8b59ff7d59 (no plaintext)",
+  "simglucose_runner": "discovery_fabric/engine/simglucose_runner.py — typed episode scorer; controls on the DEV S1 schedule: good 1.0, no-bolus -0.078125, over-bolus -0.972441 (separation, no NaN)"
+ },
+ "d2_dev_gate": {
+  "status": "HALTED (fail-closed) — SHA_MISMATCH on the DEV set (declared 9bcf5615… vs committed 65cf9987…)",
+  "note": "the direction's kill condition says halt on any dataset SHA mismatch; no gate-4 claim is made. The committed set is a spec-faithful reconstruction from the declared patient/scenario/seed/objective parameters, not the auditor's bytes."
+ },
+ "d3_holdout": "NOT_RUN — one-shot is owner-gated and conditioned on D2 passing",
+ "d4_diverse_search": "NOT_RUN — conditioned on D2",
+ "integrity": "no history rewrite; no fabricated claim that the reconstruction is the auditor's file; no holdout plaintext; no key values; sealed holdout untouched; no new guard/claim kinds or round folders"
+}
