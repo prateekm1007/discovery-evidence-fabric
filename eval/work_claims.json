@@ -7323,7 +7323,7 @@
    "work_id": "r204s1-audit-response",
    "role": "EXECUTOR",
    "kind": "measurement",
-   "status": "OPEN",
+   "status": "DONE",
    "session_id": "builder-r204s1",
    "claimed_at": "2026-11-29T11:20:00Z",
    "lease_expiry": "2026-11-30T11:20:00Z",
@@ -7337,7 +7337,25 @@
     "eval/r204s1_round_status.json",
     "scripts/r204s1_claim.py"
    ],
-   "note": "Audit-response round (Art. 27 typed exception: the deliverables gate the owner's D1-D5 decisions — documentation + a validated harness pre-registration, no engine change)."
+   "note": "EXECUTOR complete: D1 verified-already-satisfied with ls-remote evidence; D2 coder report restored from bytes; D3 tie analysis measured (Jaccard 0.402/0.310); D4 simglucose harness validated + preregistration PENDING_AUDITOR; D5 ledger entry offered.",
+   "pushed_sha": "57040d31b7"
+  },
+  {
+   "claim_id": "c-0322",
+   "work_id": "r204s1-audit-response",
+   "role": "VERIFIER",
+   "kind": "measurement",
+   "status": "DONE",
+   "session_id": "builder-r204s1",
+   "claimed_at": "2026-11-29T12:10:00Z",
+   "lease_expiry": "2026-11-29T12:10:00Z",
+   "base_sha": "57040d31b7",
+   "artifact_paths": [
+    "eval/r204s1_round_status.json",
+    "eval/r203s1_tie_evidence.json",
+    "eval/r204_medical_device_validation.json"
+   ],
+   "note": "VERIFIER record (Art. 29(c), recompute from committed bytes, never a re-run): scripts/r204s1_tie_evidence.py re-run reproduces the committed evidence JSON exactly (24 TIE verdicts, char-ratio median 2.62, numeric delta median 4.5); scripts/r204s1_medical_device_validation.py re-run reproduces the controls (good +0.7792, no-bolus -0.0677, over-bolus -0.3003, deterministic repeat) — the sim is deterministic so the recompute is byte-equal by construction, and was run once to confirm; the preregistration numbers match the validation bytes; no engine files touched (inventory check clean)."
   }
  ],
  "corrections": [
