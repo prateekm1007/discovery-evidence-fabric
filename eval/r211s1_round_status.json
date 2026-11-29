@@ -1,0 +1,26 @@
+{
+ "record": "R211S1_ROUND_STATUS/1.0.0",
+ "authority": "owner pivot: combinatorial patent recombination (new capability probe)",
+ "d1_corpus": {
+  "status": "DONE",
+  "source": "patents.google.com/xhr/query public endpoint, query 'insulin pump glucose sensor closed-loop delivery', before priority:20200101",
+  "n_patents": 24,
+  "n_usable_mechanisms": 23,
+  "extraction_failures": 0,
+  "flagged_non_mechanism": ["US9039653B2 (legal continuation only — excluded from combination pool)"],
+  "artifacts": ["eval/r211s1_patent_corpus/corpus.json", "eval/r211s1_patent_corpus/mechanisms.json"],
+  "evidence_class": "prior-art EVIDENCE (provenance), not a novelty verdict"
+ },
+ "d2_dev_gate": {
+  "record": "eval/r211s1_combination_dev/SUMMARY.json",
+  "n": 24, "n_ok": 24, "wins": 14, "gate_ge_17": false,
+  "nan": 0, "median_wall_s": 36.7,
+  "mean_relative_improvement": 6.7434,
+  "mean_absolute_improvement": 0.0318,
+  "metric_disclosure": "the 674% relative figure is a near-zero-denominator artifact; mean absolute gain is only +0.0318 objective units",
+  "verdict": "combination of 2-3 real patent mechanisms does NOT beat a compute-matched single-mechanism best-of-8 at the required >=17/24; 14/24 is not significant. Kill clause applies: record the ceiling, no score-4 claim."
+ },
+ "d3_holdout": {"status": "NOT_RUN — no D2 pass; owner withheld release; holdout SHA-only untouched"},
+ "engine_share": "eval/r211s1_engine_share_disclosure.json — typed custody/corpus exception (86/1127 engine lines; reusable combinator logic in engine)",
+ "integrity": "real fetched patents, no fabricated ids; one legal-only extraction flagged; no key values; sealed holdout untouched; no new guard/claim kinds or round folders"
+}
