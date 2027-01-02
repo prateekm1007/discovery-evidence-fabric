@@ -22,6 +22,8 @@ python scripts/r386_release_chain.py verify-fresh \
 
 The old rule that the buyer-distribution repository was the final authority belongs to that retired two-repository release model. Do not use it to override the v3.3.0 constitution, current main-branch evidence, or current evaluation artifacts.
 
+> **Checked 2 January 2027:** `technology-transfer-portfolio-15` is a private repository, so its links above do not open for the public. The tag `v1.0.0-3D-edition` is not among this repository's published tags.
+
 ## R310–R378 legacy round records
 
 R388 classified the R310–R378 round-byproduct trees and related generation-era material as historical records rather than active engine dependencies. Their preservation location is the Git branch:

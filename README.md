@@ -1,77 +1,81 @@
 # Evidence Fabric
 
-A live scientific and patent discovery engine driven by external connectors rather than a bundled private corpus, isolated from frozen benchmark inputs. The objective is repeatable discovery of mechanisms that are both novel and technically feasible, with every conclusion bounded by its evidence.
+A research prototype for discovery from scientific and patent sources. It retrieves evidence, proposes mechanisms, attacks them and records what it rules out. The goal is repeatable discovery of mechanisms that are both novel and feasible. **That goal has not been demonstrated.**
 
-## Governing contract
+## Where it stands (2 January 2027)
 
-- **Read [`EPISTEMIC_CONSTITUTION.md`](EPISTEMIC_CONSTITUTION.md) v3.3.0 in full before changing code, scoring, evaluation, or stage behavior.** It is the current 29-article governing contract.
-- Optimize for measured discovery capability, not process volume. Track progress on the capability scoreboard and the scored, fresh-problem evaluation artifacts under [`eval/`](eval/). Use [`eval/work_claims.json`](eval/work_claims.json) for work-claim and execution-ownership provenance; do not hand-edit scores or infer capability from unscored diagnostics.
-- Historical R388 portfolio-factory rules, legacy round notes, and older handoff snapshots do not supersede the current constitution, committed evidence, or live code.
-- Before a new work session, consult [`HANDOFF_NEXT_CHAT_R510_MASTER.md`](HANDOFF_NEXT_CHAT_R510_MASTER.md) for continuity and bootstrap context. It is an R510-era snapshot, not current-state authority: re-fetch `main`, then follow the v3.3.0 constitution and current committed artifacts.
+Every result below is computational or judged by language models. None is a lab or benchtop validation.
 
-## Pipeline overview
+| Test | Result | Record |
+|---|---|---|
+| Holdout, 28 Nov 2026: a multi-step generation recipe against a single-shot baseline with the same call budget, 24 problems, blind LLM judge | 13 wins, 9 ties, 2 losses. Passed its pre-set gate | [`r184`](eval/r184_holdout_gate_verdict.json) |
+| Ablation on 24 other problems: the recipe with its critique and revise steps against without them | 3 wins, 19 ties, 2 losses for keeping them. No clear gain, so removed | [`r200`](eval/r200s1_ablation_verdict.json) |
+| Genuine-invention test | 0 of 12 on the corrected judging. Failed | [`r187s2`](eval/r187s2_phase_verification.json) |
+| Simulator tests R208 to R211, 29–30 Nov 2026 | None reached its pre-set bar | [`eval/`](eval/) |
+| R212, 30 Nov 2026: patent-derived insulin-control mechanisms on 24 hard simulator episodes | 8 wins, 16 losses against the best fixed setting; 10 wins, 13 losses, 1 tie against random selection. Failed | [`r212`](eval/r212s1_poolfit_close.json) |
 
-The following 12 phases are a reader-facing view of the complete discovery-to-package workflow:
+## Before changing anything
 
-```text
-PROBLEM DEFINITION → EVIDENCE RETRIEVAL & FREEZE → PREMISE / SCOPE GATE → MECHANISM EXTRACTION → CANDIDATE GENERATION → FOUR-SEARCH ADVERSARIAL REVIEW → QUANTITATIVE EVALUATION → PHYSICS & FEASIBILITY CHECKS → 3D ENGINEERING MODEL (COMPUTATIONAL) → DECISIVE TEST / KILL-CONDITION DESIGN → INDEPENDENT ADJUDICATION & RANKING → ENGINEERING DOSSIER & FINAL PACKAGE
-```
+- Read [`EPISTEMIC_CONSTITUTION.md`](EPISTEMIC_CONSTITUTION.md) (v3.3.0, 29 articles) in full before changing code, scoring, evaluation or stage behaviour.
+- Every commit needs `Session:` and `Work-Id:` trailers in its last block (Article 29).
+- Scored results live under [`eval/`](eval/). [`eval/work_claims.json`](eval/work_claims.json) records who claimed and ran each piece of work.
+- [`HANDOFF_NEXT_CHAT_R510_MASTER.md`](HANDOFF_NEXT_CHAT_R510_MASTER.md) is pre-session background. It is out of date (it cites constitution v2.10.1).
+- The R388-era two-repository rules are history only.
 
-**Do not confuse this grouped overview with the engine executor's internal stage count.** The executable authority is `STAGE_ORDER` in [`discovery_fabric/engine/adapters.py`](discovery_fabric/engine/adapters.py): 15 linear stages — `RETRIEVE`, `FREEZE`, `PREMISE_GATE`, `SYNTHESIZE`, `VERIFY`, `MECHANISM_SPACE`, `COLLISION`, `PHYSICS`, `ATTACK`, `CONTRADICTION`, `KILLER_EXPERIMENT`, `ADJUDICATION`, `CLASSIFY`, `NEXT_BEST_ACTION`, and `RANK`. `IMPROVE` is a separate post-rank kill-evidence operation, not a sixteenth linear stage. The code-defined order wins over counts in historical documents.
-
-## Core folder map
-
-### 1. Core engine and attack orchestration
-
-- `discovery_fabric/` — source connectors, retrieval and evidence handling, synthesis, mechanism-space construction, novelty/collision analysis, quantitative and physics checks, experiment selection, engineering geometry, and package compilation.
-- `orchestrator/` — evidence graph and custody, territory discovery, contradiction queues, coverage, and next-best-action orchestration. Adversarial entry points and their call graph live under `discovery_fabric/`.
-- `toscanini/` and `TOSCANINI_UI/` — service/API and user-facing product surfaces.
-- `scripts/` — reproducible execution, measurement, certification, and maintenance entry points.
-
-### 2. Verification gates and tests
-
-- `epistemic_integrity/` — deterministic certification capsule and the 14-gate integrity checks.
-- `tests/` — regression, adversarial, provenance, and integration coverage; the repository's documented suite is **2,037+ tests**.
-- `eval/` — capability scoreboard inputs, scored comparisons, calibration, holdouts, and evaluation records.
-- `.github/workflows/` — automated CI and certification.
-
-### 3. Append-only memory
-
-- `MECHANISM_CEMETERY/` — the permanent graveyard for mechanisms that were ruled out, killed, or falsified. Preserve the record; do not delete, silently rewrite, or recycle a rejected mechanism as a fresh idea without new evidence and explicit lineage.
-- `eval/` and `worklog.md` — committed work claims, evaluation evidence, correction history, and durable continuity. Derive status from these records rather than editing a displayed status by hand.
-
-## Evidence and epistemic rules
-
-Claims use this ordered seven-level ladder:
+## Pipeline
 
 ```text
-OBSERVED
-  → INFERRED
-  → ANALOGY
-  → CANDIDATE_CONNECTION
-  → MECHANISTIC_HYPOTHESIS
-  → EXPERIMENTAL_PROPOSAL
-  → INVENTION_CANDIDATE
+RETRIEVE → FREEZE → PREMISE_GATE → SYNTHESIZE → VERIFY → MECHANISM_SPACE → COLLISION → PHYSICS → ATTACK → CONTRADICTION → KILLER_EXPERIMENT → ADJUDICATION → CLASSIFY → NEXT_BEST_ACTION → RANK
 ```
 
-Promotion requires evidence and the relevant gates; no level is silently promoted. In particular:
+These 15 stages are `STAGE_ORDER` in [`discovery_fabric/engine/adapters.py`](discovery_fabric/engine/adapters.py). After ranking, a further pass can run a second attack (on a different model provider when one is available), mutate killed candidates and test them again (`IMPROVE`), and build CAD geometry and a package. Scientifically rejected runs get no package, and non-geometric inventions get no CAD.
 
-- **Loop status is computed, never manually assigned.** A status such as `SYNTHETIC_LOOP_VERIFIED` or `REAL_LOOP_VERIFIED` must be derived from the committed append-only event and causal-mutation ledgers. A narrative assertion or hand-edited field is not verification.
-- **3D geometry is computational evidence.** Geometry, simulation, CAD, and rendered output must remain tagged `COMPUTATIONAL_RESULT`; they are not a benchtop test, a physical measurement, or `PHYSICAL_OBSERVATION`.
-- **An empty prior-art search is a bounded absence result, not proof of novelty.** Use wording such as “No matching evidence was found within the searched universe” and record the search scope, exact queries, databases or registries searched, date or time range, search timestamp, hit counts, and coverage gaps or limitations. An empty result without this search record is not an admissible novelty conclusion.
-- Keep infrastructure failure, unavailable sources, and unsearched territory distinct from a measured zero or a scientific rejection.
+Retrieval has 14 sources registered in [`FABRIC_SOURCES.json`](discovery_fabric/retrieval_fabric/FABRIC_SOURCES.json); which ones respond depends on keys and availability. Evaluation runs also use committed, frozen corpora.
 
-## Local verification before pushing
+## Folder map
 
-From the repository root, run the single canonical local capsule command:
+**Engine and attack orchestration**
+
+- `discovery_fabric/`: retrieval, synthesis, collision and physics checks, attacks, CAD and packaging.
+- `orchestrator/`: evidence custody, contradiction queues, next-best-action and the mechanism cemetery code.
+- `toscanini/`, `TOSCANINI_UI/`: service and user interface.
+- `scripts/`: run, measurement and maintenance entry points.
+
+**Verification gates and tests**
+
+- `epistemic_integrity/`: certification gates and the certification capsule.
+- `tests/`: 5,768 tests in 398 files were collected on 2 January 2027. That is a count, not a pass result.
+- `.github/workflows/`: CI.
+
+**Append-only memory**
+
+- `MECHANISM_CEMETERY/`: the permanent record of ruled-out mechanisms (178 hash-chained entries). Never delete or rewrite an entry.
+- `eval/`, `worklog.md`: evaluation records and correction history.
+
+## Evidence rules
+
+Claims use seven ordered levels, defined in [`discovery_fabric/a2/classify.py`](discovery_fabric/a2/classify.py):
+
+```text
+OBSERVED → INFERRED → ANALOGY → CANDIDATE_CONNECTION → MECHANISTIC_HYPOTHESIS → EXPERIMENTAL_PROPOSAL → AUTOMATED_INVENTION_CANDIDATE
+```
+
+- **Loop status is computed from ledgers, never edited by hand.** The engine writes `NONE` or `SYNTHETIC_LOOP_VERIFIED`. No current code path was found that awards `REAL_LOOP_VERIFIED`.
+- **3D geometry, CAD and simulation are computational results**, never physical testing.
+- **An empty prior-art search is not proof of novelty.** Record the scope, exact queries, databases, date range, timestamp, hit counts and coverage gaps. The A2 search records these and covers Europe PMC only; patent collision search is a separate stage.
+
+## Local verification
 
 ```bash
+pip install -r requirements.txt pytest
+python scripts/r456_module_inventory.py --check
 python -m epistemic_integrity.post_scrub_certification_capsule
 ```
 
-This builds the deterministic certification capsule through the 14-gate path. Run it against the final committed candidate before pushing to `main`; the same commit should reproduce the same capsule hash. CI independently enforces the certification path on `main`.
+The last command is the local certification command. It scans the whole git history, so it can run for more than 20 minutes without output. It also rewrites `epistemic_integrity/approved_provenance/CONSTITUTION_ACKNOWLEDGMENT.json`, so check `git status` afterwards.
 
-## Historical material
+**CI state on 2 January 2027:** the 12 most recent full certification runs on `main` failed. On the latest code commit (`e90d8af1`) the 14-gate step passed, then the job failed on a stale `MODULE_INVENTORY.json`. `main` is not branch-protected, so a failing run blocks nothing.
 
-The retired R388 two-repository table, R310–R378 round-history pointers, and the R390 water-viscosity case log have been moved out of this active overview into [`HISTORY_R388_R390.md`](HISTORY_R388_R390.md). The underlying archival rationale and retained-byte locations are recorded in [`ARCHIVE_MANIFEST.json`](ARCHIVE_MANIFEST.json); the preserved round archive is [`archive/rounds-R309-R383`](https://github.com/prateekm1007/discovery-evidence-fabric/tree/archive/rounds-R309-R383).
+## History
 
+The R388-era two-repository table, the R310–R378 round notes and the R390 water-viscosity case are in [`HISTORY_R388_R390.md`](HISTORY_R388_R390.md). See also [`ARCHIVE_MANIFEST.json`](ARCHIVE_MANIFEST.json) and the [`archive/rounds-R309-R383`](https://github.com/prateekm1007/discovery-evidence-fabric/tree/archive/rounds-R309-R383) branch.
