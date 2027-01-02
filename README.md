@@ -14,18 +14,7 @@ A live scientific and patent discovery engine driven by external connectors rath
 The following 12 phases are a reader-facing view of the complete discovery-to-package workflow:
 
 ```text
-PROBLEM DEFINITION
-  → EVIDENCE RETRIEVAL & FREEZE
-  → PREMISE / SCOPE GATE
-  → MECHANISM EXTRACTION
-  → CANDIDATE GENERATION
-  → FOUR-SEARCH ADVERSARIAL REVIEW
-  → QUANTITATIVE EVALUATION
-  → PHYSICS & FEASIBILITY CHECKS
-  → 3D ENGINEERING MODEL (COMPUTATIONAL)
-  → DECISIVE TEST / KILL-CONDITION DESIGN
-  → INDEPENDENT ADJUDICATION & RANKING
-  → ENGINEERING DOSSIER & FINAL PACKAGE
+PROBLEM DEFINITION → EVIDENCE RETRIEVAL & FREEZE → PREMISE / SCOPE GATE → MECHANISM EXTRACTION → CANDIDATE GENERATION → FOUR-SEARCH ADVERSARIAL REVIEW → QUANTITATIVE EVALUATION → PHYSICS & FEASIBILITY CHECKS → 3D ENGINEERING MODEL (COMPUTATIONAL) → DECISIVE TEST / KILL-CONDITION DESIGN → INDEPENDENT ADJUDICATION & RANKING → ENGINEERING DOSSIER & FINAL PACKAGE
 ```
 
 **Do not confuse this grouped overview with the engine executor's internal stage count.** The executable authority is `STAGE_ORDER` in [`discovery_fabric/engine/adapters.py`](discovery_fabric/engine/adapters.py): 15 linear stages — `RETRIEVE`, `FREEZE`, `PREMISE_GATE`, `SYNTHESIZE`, `VERIFY`, `MECHANISM_SPACE`, `COLLISION`, `PHYSICS`, `ATTACK`, `CONTRADICTION`, `KILLER_EXPERIMENT`, `ADJUDICATION`, `CLASSIFY`, `NEXT_BEST_ACTION`, and `RANK`. `IMPROVE` is a separate post-rank kill-evidence operation, not a sixteenth linear stage. The code-defined order wins over counts in historical documents.
