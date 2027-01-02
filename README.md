@@ -1,124 +1,88 @@
-# Discovery Evidence Fabric — Toscanini Program
+# Evidence Fabric
 
-> **AUTHORITY STATUS (typed, r192s2 post-merge check):** this is a
-> HISTORICAL PROGRAM DOCUMENT of the R388-era Toscanini/portfolio
-> program, preserved unchanged. It is NOT the authoritative contract of
-> the current capability-first invention machine. The single
-> authoritative contract is `EPISTEMIC_CONSTITUTION.md` **v3.3.0** (the
-> 29-article owner-directed enforcement refactor — the "Constitution
-> v2.10.1 / Article XXXIX" references below are STALE pointers to the
-> superseded line). The current program of record: the Discovery
-> Imperative preamble of the constitution + the capability-first
-> scoreboard lane (`eval/work_claims.json`, the scored `eval/`
-> artifacts, AM52/V-latest). Do not read the portfolio-factory
-> two-repo contract as governing.
+A live scientific and patent discovery engine driven by external connectors rather than a bundled private corpus, isolated from frozen benchmark inputs. The objective is repeatable discovery of mechanisms that are both novel and technically feasible, with every conclusion bounded by its evidence.
 
+## Governing contract
 
-**Epistemic discovery engine + technology-transfer portfolio factory.**
-One governed production loop takes a real problem from live evidence to a
-buyer-ready technology package, under the Epistemic Constitution v2.10.1
-(`EPISTEMIC_CONSTITUTION.md` — read it in full before writing any code).
+- **Read [`EPISTEMIC_CONSTITUTION.md`](EPISTEMIC_CONSTITUTION.md) v3.3.0 in full before changing code, scoring, evaluation, or stage behavior.** It is the current 29-article governing contract.
+- Optimize for measured discovery capability, not process volume. Track progress on the capability scoreboard and the scored, fresh-problem evaluation artifacts under [`eval/`](eval/). Use [`eval/work_claims.json`](eval/work_claims.json) for work-claim and execution-ownership provenance; do not hand-edit scores or infer capability from unscored diagnostics.
+- Historical R388 portfolio-factory rules, legacy round notes, and older handoff snapshots do not supersede the current constitution, committed evidence, or live code.
+- Before a new work session, consult [`HANDOFF_NEXT_CHAT_R510_MASTER.md`](HANDOFF_NEXT_CHAT_R510_MASTER.md) for continuity and bootstrap context. It is an R510-era snapshot, not current-state authority: re-fetch `main`, then follow the v3.3.0 constitution and current committed artifacts.
 
-The program lives in TWO repositories (Article XXXIX: the buyer-distribution
-repository is the final authority):
+## Pipeline overview
 
-| | Engine repo (this one) | Portfolio repo (the buyer release) |
-|---|---|---|
-| URL | `github.com/prateekm1007/discovery-evidence-fabric` | `github.com/prateekm1007/technology-transfer-portfolio-15` |
-| Role | The factory: engine code, CAD pipeline, gates, tests, evidence records | The product: 15 buyer-facing technology packages |
-| Release | `R387-3D-QUALITY-EDITION` (tag `v1.0.0-3D-edition`) | portfolio commit pinned in `ENGINE_RELEASE_REGISTRY.json` |
+The following 12 phases are a reader-facing view of the complete discovery-to-package workflow:
 
-Verify the release chain from clean clones (Article XXXIX §4):
-
-```bash
-python scripts/r386_release_chain.py verify-fresh \
-  --engine-url https://github.com/prateekm1007/discovery-evidence-fabric.git \
-  --portfolio-url https://github.com/prateekm1007/technology-transfer-portfolio-15.git
+```text
+PROBLEM DEFINITION
+  → EVIDENCE RETRIEVAL & FREEZE
+  → PREMISE / SCOPE GATE
+  → MECHANISM EXTRACTION
+  → CANDIDATE GENERATION
+  → FOUR-SEARCH ADVERSARIAL REVIEW
+  → QUANTITATIVE EVALUATION
+  → PHYSICS & FEASIBILITY CHECKS
+  → 3D ENGINEERING MODEL (COMPUTATIONAL)
+  → DECISIVE TEST / KILL-CONDITION DESIGN
+  → INDEPENDENT ADJUDICATION & RANKING
+  → ENGINEERING DOSSIER & FINAL PACKAGE
 ```
 
-## The One Canonical Production Loop
+**Do not confuse this grouped overview with the engine executor's internal stage count.** The executable authority is `STAGE_ORDER` in [`discovery_fabric/engine/adapters.py`](discovery_fabric/engine/adapters.py): 15 linear stages — `RETRIEVE`, `FREEZE`, `PREMISE_GATE`, `SYNTHESIZE`, `VERIFY`, `MECHANISM_SPACE`, `COLLISION`, `PHYSICS`, `ATTACK`, `CONTRADICTION`, `KILLER_EXPERIMENT`, `ADJUDICATION`, `CLASSIFY`, `NEXT_BEST_ACTION`, and `RANK`. `IMPROVE` is a separate post-rank kill-evidence operation, not a sixteenth linear stage. The code-defined order wins over counts in historical documents.
 
-```
-PROBLEM → EVIDENCE → MECHANISM → CANDIDATES → ATTACK → INVENTION DIAGNOSTIC
-→ IMPROVE → TECHNICAL EVALUATION → 3D DESIGN → DECISIVE EXPERIMENT
-→ ENGINEERING DOSSIER → BUYER PACKAGE
-```
+## Core folder map
 
-Module map and gate anchors: `ACTIVE_PATH.md`. There is ONE production path —
-no duplicate corpus builders, no alternate release routes. Legacy
-round-byproduct trees (R310–R378 era) were archived at R388 to
-`archive/rounds-R309-R383` (see `ARCHIVE_MANIFEST.json`; history preserved,
-nothing destroyed).
+### 1. Core engine and attack orchestration
 
-## Active Surface (post-R388 distillation)
+- `discovery_fabric/` — source connectors, retrieval and evidence handling, synthesis, mechanism-space construction, novelty/collision analysis, quantitative and physics checks, experiment selection, engineering geometry, and package compilation.
+- `orchestrator/` — evidence graph and custody, territory discovery, contradiction queues, coverage, and next-best-action orchestration. Adversarial entry points and their call graph live under `discovery_fabric/`.
+- `toscanini/` and `TOSCANINI_UI/` — service/API and user-facing product surfaces.
+- `scripts/` — reproducible execution, measurement, certification, and maintenance entry points.
 
-```
-discovery_fabric/            engine: connectors, discovery modes, engine stages,
-                             cad_pipeline (3D), equations (R383 evaluator),
-                             prior_art_v2, source_registry, benchmark
-orchestrator/                four-search attack, triangulation, provider health
-toscanini/                   HTTP+SSE service (server, gateway, sessions,
-                             problem_builder, showcase — the UI backend)
-premium_package_factory/     canonical package builder: gates, templates,
-                             r381 CAD templates, r382 disposition, r371 builder
-                             + the R370G reality-event/mutation ledgers
-scripts/                     release chain (r386), release build (r384/r385),
-                             campaign + measurement tools, r390 reality loop
-tests/                       full suite (2,037+ tests, incl. adversarial
-                             R386/R387 release-chain controls)
-epistemic_integrity/         CI 14-gate certification, registries, ledger,
-                             gauntlet, constitution enforcement
-CANONICAL_STATE/             G5 canonical portfolio state
-TTP_PACKAGES/                legacy old-generation package trees (0 CAD files,
-                             kept as provenance record)
-TOSCANINI/ TOSCANINI_UI/     live demos (R380 3D, R383 quantitative, R389
-                             product + R390 reality-loop closure records) +
-                             sessions; webapp = Next.js product surface
-ENGINE_RUNS/ artifacts/      run evidence custody
-experiments/ discovery_campaigns/ inventions/ tournament_v3/
-external_corpora/ elite_v3/  measurement / benchmark / custody inputs
-CEREVASC_* (kept subset)     G4 per-territory adjudication trees + ledger evidence
-R309 R332 R334 R339 R341 R346 R370-family/  frozen buyer-package state +
-                             constitution amendment full-texts (R309/R339/R370F)
-MECHANISM_CEMETERY/          negative knowledge (the moat — never delete)
-RELEASE_CHAIN/ ENGINE_RELEASE_REGISTRY.json  Article XXXIX chain authority
+### 2. Verification gates and tests
+
+- `epistemic_integrity/` — deterministic certification capsule and the 14-gate integrity checks.
+- `tests/` — regression, adversarial, provenance, and integration coverage; the repository's documented suite is **2,037+ tests**.
+- `eval/` — capability scoreboard inputs, scored comparisons, calibration, holdouts, and evaluation records.
+- `.github/workflows/` — automated CI and certification.
+
+### 3. Append-only memory
+
+- `MECHANISM_CEMETERY/` — the permanent graveyard for mechanisms that were ruled out, killed, or falsified. Preserve the record; do not delete, silently rewrite, or recycle a rejected mechanism as a fresh idea without new evidence and explicit lineage.
+- `eval/` and `worklog.md` — committed work claims, evaluation evidence, correction history, and durable continuity. Derive status from these records rather than editing a displayed status by hand.
+
+## Evidence and epistemic rules
+
+Claims use this ordered seven-level ladder:
+
+```text
+OBSERVED
+  → INFERRED
+  → ANALOGY
+  → CANDIDATE_CONNECTION
+  → MECHANISTIC_HYPOTHESIS
+  → EXPERIMENTAL_PROPOSAL
+  → INVENTION_CANDIDATE
 ```
 
-## Epistemic States (never silently promoted)
+Promotion requires evidence and the relevant gates; no level is silently promoted. In particular:
 
-```
-OBSERVED → INFERRED → ANALOGY → CANDIDATE_CONNECTION →
-MECHANISTIC_HYPOTHESIS → EXPERIMENTAL_PROPOSAL → INVENTION_CANDIDATE
-```
+- **Loop status is computed, never manually assigned.** A status such as `SYNTHETIC_LOOP_VERIFIED` or `REAL_LOOP_VERIFIED` must be derived from the committed append-only event and causal-mutation ledgers. A narrative assertion or hand-edited field is not verification.
+- **3D geometry is computational evidence.** Geometry, simulation, CAD, and rendered output must remain tagged `COMPUTATIONAL_RESULT`; they are not a benchtop test, a physical measurement, or `PHYSICAL_OBSERVATION`.
+- **An empty prior-art search is a bounded absence result, not proof of novelty.** Use wording such as “No matching evidence was found within the searched universe” and record the search scope, exact queries, databases or registries searched, date or time range, search timestamp, hit counts, and coverage gaps or limitations. An empty result without this search record is not an admissible novelty conclusion.
+- Keep infrastructure failure, unavailable sources, and unsearched territory distinct from a measured zero or a scientific rejection.
 
-Loop verification states (Article XXXVII): `NONE | SYNTHETIC_LOOP_VERIFIED |
-REAL_LOOP_VERIFIED`. R390 closed the first REAL loop on the engine side:
-`EVT-R390-NIST-WATER-VISC-310K` (live NIST SRD 69 acquisition) refuted P-07's
-declared viscosity basis and changed `floor_lumen_diameter_mm` 0.6 → 0.5471
-mm (conductance restored 0.99998); `REAL_LOOP_VERIFIED` was DERIVED by
-`compute_real_loop_verified()` from the committed append-only ledgers —
-never assigned. The canonical portfolio bytes are untouched (Art. IX): the
-package-side state bump is a CEO-owned V3 regeneration, not silently applied.
-Physical validation is still claimed NOWHERE (Article XXXVIII: the event is
-an acquisition of externally published measured data, custody-complete and
-honestly labeled — not an operator benchtop measurement; 3D output remains
-`COMPUTATIONAL_RESULT`, never `PHYSICAL_OBSERVATION`).
+## Local verification before pushing
 
-## Anti-Hallucination Rule
-
-Never output "Nobody has done this." Always output "No matching evidence was
-found within the searched universe" together with the exact search universe,
-queries, databases, time range, timestamp, result counts, and limitations.
-
-## Certification
-
-GitHub Actions runs the detached 14-gate certification on every push to main
-(`Epistemic Certification (14 gates)` status). The workflow is deterministic:
-same commit → same capsule hash. Reproduce locally:
+From the repository root, run the single canonical local capsule command:
 
 ```bash
 python -m epistemic_integrity.post_scrub_certification_capsule
 ```
 
-Constitution, worklog discipline, and the pre-session reading order live in
-`HANDOFF_TO_NEXT_CHAT.md` (read it before any session).
+This builds the deterministic certification capsule through the 14-gate path. Run it against the final committed candidate before pushing to `main`; the same commit should reproduce the same capsule hash. CI independently enforces the certification path on `main`.
+
+## Historical material
+
+The retired R388 two-repository table, R310–R378 round-history pointers, and the R390 water-viscosity case log have been moved out of this active overview into [`HISTORY_R388_R390.md`](HISTORY_R388_R390.md). The underlying archival rationale and retained-byte locations are recorded in [`ARCHIVE_MANIFEST.json`](ARCHIVE_MANIFEST.json); the preserved round archive is [`archive/rounds-R309-R383`](https://github.com/prateekm1007/discovery-evidence-fabric/tree/archive/rounds-R309-R383).
+
